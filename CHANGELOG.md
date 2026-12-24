@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `sms-web-axum`: webhook replies are now sent with the `Content-Type` the processor declares (`application/json`). They were sent as `text/plain; charset=utf-8`.
+- `sms-web-poem`: `unified_webhook` is now a Poem handler (`#[poem::handler]`). Without it the function could not be mounted on a `poem::Route`.
+
+### Added
+
+- Request-level tests for every web adapter (axum, actix-web, warp, poem, tide, rocket, hyper): known provider, unknown provider (404), failed verification (401) and headers reaching the provider.
+
 ## [0.5.0] - 2026-12-25 (allocated by pm-assist; BREAKING: pre-1.0 minor bump; hotfix)
 
 ### Changed
