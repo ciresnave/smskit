@@ -1,6 +1,6 @@
 [package]
 name = "sms-twilio"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "Twilio SMS provider implementation for smskit."
@@ -9,7 +9,7 @@ homepage = "https://github.com/ciresnave/smskit"
 keywords = ["sms", "twilio", "webhook", "provider"]
 categories = ["api-bindings", "web-programming"]
 [dependencies]
-sms-core = { version = "0.3.0", path = "../sms-core" }
+sms-core = { version = "0.4.0", path = "../sms-core" }
 reqwest = { version = "0.13", features = ["json", "form"] }
 base64 = "0.23"
 hmac = "0.13"
