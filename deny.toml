@@ -7,7 +7,15 @@ all-features = true
 [advisories]
 unmaintained = "workspace"
 yanked = "warn"
-ignore = []
+# All four come in only through tide 0.16 (sms-web-tide). tide is its last release, so
+# there is nothing to upgrade to, and our code calls none of the affected APIs.
+# Review by 2027-01-22; dropping sms-web-tide is the alternative.
+ignore = [
+  { id = "RUSTSEC-2025-0052", reason = "async-std unmaintained; required by tide 0.16. Review 2027-01-22." },
+  { id = "RUSTSEC-2026-0170", reason = "tide unmaintained; no newer release. Review 2027-01-22." },
+  { id = "RUSTSEC-2026-0174", reason = "http-types via tide; Authorization/WwwAuthenticate never constructed. Review 2027-01-22." },
+  { id = "RUSTSEC-2026-0594", reason = "cookie 0.14 via tide; no private cookie jar is used. Review 2027-01-22." },
+]
 
 [licenses]
 confidence-threshold = 0.8
