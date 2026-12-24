@@ -157,6 +157,9 @@ mod tests {
             .to_request();
         let resp = test::call_service(&app, req).await;
         assert_eq!(resp.status().as_u16(), 404);
+        // A missing route is also 404; the body proves the handler ran.
+        let body = String::from_utf8(test::read_body(resp).await.to_vec()).unwrap();
+        assert!(body.contains("unknown provider"), "{body}");
     }
 
     #[actix_web::test]

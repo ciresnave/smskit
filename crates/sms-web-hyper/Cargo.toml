@@ -14,3 +14,6 @@ http-body-util = "0.1.5"
 bytes = "1.12"
 tokio = { version = "1.55", features = ["full"] }
 serde_json = "1.0.157"
+
+[dev-dependencies]
+hyper-util = { version = "0.1.22", features = ["tokio"] }
