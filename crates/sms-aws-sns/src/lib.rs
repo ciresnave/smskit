@@ -35,7 +35,7 @@
 
 use async_trait::async_trait;
 use aws_config::{BehaviorVersion, Region};
-use aws_sdk_sns::{config::Credentials, Client as SnsClient, Config as SnsConfig};
+use aws_sdk_sns::{Client as SnsClient, Config as SnsConfig, config::Credentials};
 use serde::{Deserialize, Serialize};
 use sms_core::*;
 use std::collections::HashMap;
@@ -153,13 +153,7 @@ impl AwsSnsClient {
         let region_copy = region_str.clone();
         let aws_region = Region::from_static(Box::leak(region_copy.into_boxed_str()));
 
-        let credentials = Credentials::new(
-            access_key_id,
-            secret_access_key,
-            None,
-            None,
-            "smskit",
-        );
+        let credentials = Credentials::new(access_key_id, secret_access_key, None, None, "smskit");
 
         let config = SnsConfig::builder()
             .region(aws_region)
@@ -330,34 +324,33 @@ impl InboundWebhook for AwsSnsClient {
                 SmsError::Provider(format!("Invalid notification format: {}", e))
             })?;
 
-        if notification.notification_type == "Notification" {
-            if let Ok(delivery_report) =
+        if notification.notification_type == "Notification"
+            && let Ok(delivery_report) =
                 serde_json::from_str::<SmsDeliveryReport>(&notification.message)
-            {
-                info!(
-                    "Received SMS delivery report for message: {}",
-                    delivery_report.message_id
-                );
+        {
+            info!(
+                "Received SMS delivery report for message: {}",
+                delivery_report.message_id
+            );
 
-                let timestamp = time::OffsetDateTime::parse(
-                    &notification.timestamp,
-                    &time::format_description::well_known::Rfc3339,
-                )
-                .ok();
+            let timestamp = time::OffsetDateTime::parse(
+                &notification.timestamp,
+                &time::format_description::well_known::Rfc3339,
+            )
+            .ok();
 
-                let raw_json = serde_json::to_value(&notification)
-                    .map_err(|e| SmsError::Provider(format!("JSON serialization error: {}", e)))?;
+            let raw_json = serde_json::to_value(&notification)
+                .map_err(|e| SmsError::Provider(format!("JSON serialization error: {}", e)))?;
 
-                return Ok(InboundMessage {
-                    id: Some(delivery_report.message_id),
-                    from: "AWS-SNS".to_string(),
-                    to: delivery_report.destination_phone_number,
-                    text: format!("Delivery Status: {}", delivery_report.status),
-                    timestamp,
-                    provider: "aws-sns",
-                    raw: raw_json,
-                });
-            }
+            return Ok(InboundMessage {
+                id: Some(delivery_report.message_id),
+                from: "AWS-SNS".to_string(),
+                to: delivery_report.destination_phone_number,
+                text: format!("Delivery Status: {}", delivery_report.status),
+                timestamp,
+                provider: "aws-sns",
+                raw: raw_json,
+            });
         }
 
         if notification.notification_type == "SubscriptionConfirmation" {
@@ -430,17 +423,23 @@ mod tests {
         assert!(err.to_string().contains("AWS_REGION"));
 
         // --- missing access key ---
-        unsafe { std::env::set_var("AWS_REGION", "us-east-1"); }
+        unsafe {
+            std::env::set_var("AWS_REGION", "us-east-1");
+        }
         let err = AwsSnsClient::from_env().unwrap_err();
         assert!(err.to_string().contains("AWS_ACCESS_KEY_ID"));
 
         // --- missing secret key ---
-        unsafe { std::env::set_var("AWS_ACCESS_KEY_ID", "test-key"); }
+        unsafe {
+            std::env::set_var("AWS_ACCESS_KEY_ID", "test-key");
+        }
         let err = AwsSnsClient::from_env().unwrap_err();
         assert!(err.to_string().contains("AWS_SECRET_ACCESS_KEY"));
 
         // --- success ---
-        unsafe { std::env::set_var("AWS_SECRET_ACCESS_KEY", "test-secret"); }
+        unsafe {
+            std::env::set_var("AWS_SECRET_ACCESS_KEY", "test-secret");
+        }
         let client = AwsSnsClient::from_env().unwrap();
         assert_eq!(client.region, "us-east-1");
 
@@ -528,7 +527,8 @@ mod tests {
             "SignatureVersion": "1",
             "Signature": "test-signature",
             "SigningCertURL": "https://sns.us-east-1.amazonaws.com/test.pem"
-        }"#.to_string()
+        }"#
+        .to_string()
     }
 
     #[test]
@@ -562,7 +562,12 @@ mod tests {
         }"#;
         let result = client.parse_inbound(&vec![], json.as_bytes());
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("Unsupported notification type"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("Unsupported notification type")
+        );
     }
 
     // -- Webhook parsing: invalid JSON --
@@ -643,7 +648,12 @@ mod tests {
         // It should hit the final error branch.
         let result = client.parse_inbound(&vec![], json.as_bytes());
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("Unsupported notification type"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("Unsupported notification type")
+        );
     }
 
     // -- SnsDeliveryNotification serde --

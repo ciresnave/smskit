@@ -1,11 +1,11 @@
 //! Run a tiny Axum server that exposes a unified webhook endpoint for multiple providers.
 //! For now we register only Plivo. Add others by calling `.with(Arc::new(ProviderClient{...}))`.
 
-use std::sync::Arc;
-use axum::{routing::post, Router};
+use axum::{Router, routing::post};
 use sms_core::InboundRegistry;
-use sms_web_axum::{unified_webhook, AppState};
 use sms_plivo::PlivoClient;
+use sms_web_axum::{AppState, unified_webhook};
+use std::sync::Arc;
 
 #[tokio::main]
 async fn main() {

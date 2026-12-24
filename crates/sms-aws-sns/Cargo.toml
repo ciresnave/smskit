@@ -10,8 +10,8 @@ keywords = ["sms", "aws", "sns", "provider"]
 categories = ["api-bindings", "web-programming"]
 [dependencies]
 sms-core = { version = "0.3.0", path = "../sms-core" }
-aws-config = "1.5"
-aws-sdk-sns = "1.43"
+aws-config = "1.14"
+aws-sdk-sns = "1.121"
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
@@ -20,4 +20,4 @@ time = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
-tokio = { version = "1.0", features = ["rt", "macros"] }
+tokio = { version = "1.55", features = ["rt", "macros"] }

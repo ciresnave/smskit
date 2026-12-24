@@ -200,11 +200,7 @@ impl OwnedSendRequest {
     ///
     /// All three parameters accept anything that converts to `String`,
     /// so both `&str` and `String` work without explicit `.to_string()` calls.
-    pub fn new(
-        to: impl Into<String>,
-        from: impl Into<String>,
-        text: impl Into<String>,
-    ) -> Self {
+    pub fn new(to: impl Into<String>, from: impl Into<String>, text: impl Into<String>) -> Self {
         Self {
             to: to.into(),
             from: from.into(),
@@ -611,7 +607,10 @@ impl FallbackClient {
     /// Providers are tried in the order given.  The list must contain at
     /// least one provider.
     pub fn new(providers: Vec<Arc<dyn SmsClient>>) -> Self {
-        assert!(!providers.is_empty(), "FallbackClient requires at least one provider");
+        assert!(
+            !providers.is_empty(),
+            "FallbackClient requires at least one provider"
+        );
         Self { providers }
     }
 
@@ -833,8 +832,18 @@ mod tests {
     #[tokio::test]
     async fn router_send_via_dispatches_correctly() {
         let router = SmsRouter::new()
-            .with("alpha", MockClient { provider_name: "alpha" })
-            .with("beta", MockClient { provider_name: "beta" });
+            .with(
+                "alpha",
+                MockClient {
+                    provider_name: "alpha",
+                },
+            )
+            .with(
+                "beta",
+                MockClient {
+                    provider_name: "beta",
+                },
+            );
 
         let resp = router.send_via("beta", test_request()).await.unwrap();
         assert_eq!(resp.provider, "beta");
@@ -842,8 +851,12 @@ mod tests {
 
     #[tokio::test]
     async fn router_send_via_unknown_provider_errors() {
-        let router = SmsRouter::new()
-            .with("alpha", MockClient { provider_name: "alpha" });
+        let router = SmsRouter::new().with(
+            "alpha",
+            MockClient {
+                provider_name: "alpha",
+            },
+        );
 
         let err = router.send_via("nope", test_request()).await.unwrap_err();
         assert!(err.to_string().contains("unknown provider"));
@@ -852,8 +865,18 @@ mod tests {
     #[tokio::test]
     async fn router_default_is_first_registered() {
         let router = SmsRouter::new()
-            .with("first", MockClient { provider_name: "first" })
-            .with("second", MockClient { provider_name: "second" });
+            .with(
+                "first",
+                MockClient {
+                    provider_name: "first",
+                },
+            )
+            .with(
+                "second",
+                MockClient {
+                    provider_name: "second",
+                },
+            );
 
         assert_eq!(router.default_provider_name(), Some("first"));
         let resp = router.send(test_request()).await.unwrap();
@@ -863,8 +886,18 @@ mod tests {
     #[tokio::test]
     async fn router_explicit_default_override() {
         let router = SmsRouter::new()
-            .with("first", MockClient { provider_name: "first" })
-            .with("second", MockClient { provider_name: "second" })
+            .with(
+                "first",
+                MockClient {
+                    provider_name: "first",
+                },
+            )
+            .with(
+                "second",
+                MockClient {
+                    provider_name: "second",
+                },
+            )
             .default_provider("second");
 
         let resp = router.send(test_request()).await.unwrap();
@@ -880,8 +913,12 @@ mod tests {
 
     #[test]
     fn router_has_provider() {
-        let router = SmsRouter::new()
-            .with("plivo", MockClient { provider_name: "plivo" });
+        let router = SmsRouter::new().with(
+            "plivo",
+            MockClient {
+                provider_name: "plivo",
+            },
+        );
         assert!(router.has_provider("plivo"));
         assert!(!router.has_provider("twilio"));
     }
@@ -891,8 +928,12 @@ mod tests {
     #[tokio::test]
     async fn fallback_returns_first_success() {
         let client = FallbackClient::new(vec![
-            Arc::new(MockClient { provider_name: "primary" }),
-            Arc::new(MockClient { provider_name: "backup" }),
+            Arc::new(MockClient {
+                provider_name: "primary",
+            }),
+            Arc::new(MockClient {
+                provider_name: "backup",
+            }),
         ]);
         let resp = client.send(test_request()).await.unwrap();
         assert_eq!(resp.provider, "primary");
@@ -901,8 +942,12 @@ mod tests {
     #[tokio::test]
     async fn fallback_skips_failing_provider() {
         let client = FallbackClient::new(vec![
-            Arc::new(FailingClient { message: "down".into() }),
-            Arc::new(MockClient { provider_name: "backup" }),
+            Arc::new(FailingClient {
+                message: "down".into(),
+            }),
+            Arc::new(MockClient {
+                provider_name: "backup",
+            }),
         ]);
         let resp = client.send(test_request()).await.unwrap();
         assert_eq!(resp.provider, "backup");
@@ -911,8 +956,12 @@ mod tests {
     #[tokio::test]
     async fn fallback_all_fail_returns_summary() {
         let client = FallbackClient::new(vec![
-            Arc::new(FailingClient { message: "err-a".into() }),
-            Arc::new(FailingClient { message: "err-b".into() }),
+            Arc::new(FailingClient {
+                message: "err-a".into(),
+            }),
+            Arc::new(FailingClient {
+                message: "err-b".into(),
+            }),
         ]);
         let err = client.send(test_request()).await.unwrap_err();
         let msg = err.to_string();

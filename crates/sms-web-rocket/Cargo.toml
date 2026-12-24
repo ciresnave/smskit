@@ -10,4 +10,4 @@ homepage = "https://github.com/ciresnave/smskit"
 sms-core = { version = "0.3.0", path = "../sms-core" }
 sms-web-generic = { version = "0.3.0", path = "../sms-web-generic" }
 rocket = { version = "0.5", features = ["json"] }
-serde_json = "1.0"
+serde_json = "1.0.157"

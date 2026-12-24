@@ -1,4 +1,4 @@
-use actix_web::{web, HttpRequest, HttpResponse, Result};
+use actix_web::{HttpRequest, HttpResponse, Result, web};
 use bytes::Bytes;
 use sms_core::{Headers, InboundRegistry};
 use sms_web_generic::{HeaderConverter, ResponseConverter, WebhookProcessor};
@@ -67,7 +67,7 @@ pub fn configure_routes(cfg: &mut web::ServiceConfig) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test, App};
+    use actix_web::{App, test};
 
     #[actix_web::test]
     async fn webhook_route_compiles() {

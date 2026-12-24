@@ -1,9 +1,9 @@
 //! Example SMS webhook server using Actix-web
-use std::sync::Arc;
-use actix_web::{web, App, HttpServer};
+use actix_web::{App, HttpServer, web};
 use sms_core::InboundRegistry;
 use sms_plivo::PlivoClient;
-use sms_web_actix::{configure_routes, AppData};
+use sms_web_actix::{AppData, configure_routes};
+use std::sync::Arc;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {

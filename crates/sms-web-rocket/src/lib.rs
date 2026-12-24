@@ -3,7 +3,7 @@
 //! [Rocket](https://rocket.rs/) web framework integration for smskit webhook
 //! processing.
 
-use rocket::{http::Status, Request, State};
+use rocket::{Request, State, http::Status};
 use sms_core::{Headers, InboundRegistry};
 use sms_web_generic::{ResponseConverter, WebhookProcessor};
 

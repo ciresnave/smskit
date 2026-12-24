@@ -16,4 +16,4 @@ time = { workspace = true }
 uuid = { workspace = true }
 
 [dev-dependencies]
-tokio = { version = "1.0", features = ["rt", "macros"] }
+tokio = { version = "1.55", features = ["rt", "macros"] }
