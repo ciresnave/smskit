@@ -1,12 +1,12 @@
 # smskit -- Universal Multi-Provider SMS Toolkit for Rust
 
-**Status:** v0.3.0 -- Complete framework-agnostic SMS abstraction with unified dispatch, fallback chaining, and support for every major Rust web framework.
+**Status:** v0.4.0 -- Complete framework-agnostic SMS abstraction with unified dispatch, fallback chaining, and support for every major Rust web framework.
 
 ## Why smskit?
 
 Give your users the freedom to bring their own SMS provider while you code to a single, unified interface. Switch between Plivo, Twilio, AWS SNS seamlessly without changing your application code.
 
-**NEW in v0.2.0:** Universal web framework support, unified dispatch router, fallback chaining, `from_env()` constructors, and owned request types for async ergonomics.
+Includes universal web framework support, a unified dispatch router, fallback chaining, `from_env()` constructors, and owned request types for async ergonomics.
 
 ## Architecture
 
@@ -142,6 +142,8 @@ All frameworks receive the same normalized `InboundMessage`:
 | **Twilio** | `sms-twilio` | Yes | Yes | HMAC-SHA1 | Yes |
 | **AWS SNS** | `sms-aws-sns` | Yes | Yes | -- | Yes |
 
+`--` means smskit does not verify the webhook signature for that provider; verify it yourself before trusting a payload.
+
 ## Supported Frameworks
 
 | Framework | Crate | Example |
@@ -149,8 +151,9 @@ All frameworks receive the same normalized `InboundMessage`:
 | **Axum** | `sms-web-axum` | [Example](examples/unified_webhook.rs) |
 | **Warp** | `sms-web-warp` | [Example](examples/frameworks/warp_server.rs) |
 | **Actix-web** | `sms-web-actix` | [Example](examples/frameworks/actix_server.rs) |
-| **Rocket** | `sms-web-rocket` | [Example](examples/frameworks/rocket_server.rs) |
-| **Tide** | `sms-web-tide` | [Example](examples/frameworks/tide_server.rs) |
+| **Rocket** | `sms-web-rocket` | [Source only](examples/frameworks/rocket_server.rs) (not a `cargo run --example` target) |
+| **Tide** | `sms-web-tide` | [Source only](examples/frameworks/tide_server.rs) (not a `cargo run --example` target); tide itself is unmaintained |
+| **Poem** | `sms-web-poem` | -- |
 | **Hyper** | `sms-web-hyper` | [Example](examples/frameworks/hyper_server.rs) |
 | **Generic** | `sms-web-generic` | [DIY Integration](examples/frameworks/generic_integration.rs) |
 | **Your Framework** | DIY | Use `sms-web-generic`! |
@@ -176,7 +179,7 @@ Copy `config/default.toml` and adjust for your environment. Configuration loads 
 2. `config/default.toml`
 3. `config/{environment}.toml` (set `RUN_MODE=production`)
 4. `config/local.toml` (gitignored)
-5. `SMSKIT_` prefixed environment variables
+5. `SMSKIT_` prefixed environment variables (nested keys use `__`, e.g. `SMSKIT_SERVER__PORT`)
 
 ## License
 
