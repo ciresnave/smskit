@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["HttpStatus","SmsError","WebhookError"],"fn":["fallback_id"],"struct":["FallbackClient","InboundMessage","InboundRegistry","OwnedSendRequest","SendRequest","SendResponse","SmsRouter","WebhookResponse","WebhookResult"],"trait":["InboundWebhook","SmsClient"],"type":["Headers"]};

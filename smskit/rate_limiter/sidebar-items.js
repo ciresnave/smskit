@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["RateLimitResult"],"struct":["DefaultKeyGenerator","ProviderRateLimit","RateLimitConfig","RateLimiter","TokenBucket"],"trait":["KeyGenerator","RateLimitMiddleware"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["AppConfig","AwsSnsConfig","LoggingConfig","PlivoConfig","ProvidersConfig","RateLimitConfig","SecurityConfig","ServerConfig","TwilioConfig"]};
