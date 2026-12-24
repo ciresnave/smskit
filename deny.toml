@@ -8,8 +8,12 @@ all-features = true
 unmaintained = "workspace"
 yanked = "warn"
 # All four come in only through tide 0.16 (sms-web-tide). tide is its last release, so
-# there is nothing to upgrade to, and our code calls none of the affected APIs.
-# Review by 2027-01-22; dropping sms-web-tide is the alternative.
+# fix=none. Review by 2027-01-22.
+# 2025-0052 and 2026-0170 are "unmaintained" notices: the adapter does use tide.
+# 2026-0174 and 2026-0594 name specific APIs, reachable=no from this code. Re-check:
+#   git grep -n -E 'private_mut|PrivateJar' -- '*.rs'            (0 hits)
+#   git grep -n -E 'Authorization::new|WwwAuthenticate' -- '*.rs' (0 hits)
+# Control, proving the search sees the code: git grep -n '\.bind(' -- '*.rs' (1 hit)
 ignore = [
   { id = "RUSTSEC-2025-0052", reason = "async-std unmaintained; required by tide 0.16. Review 2027-01-22." },
   { id = "RUSTSEC-2026-0170", reason = "tide unmaintained; no newer release. Review 2027-01-22." },
@@ -40,9 +44,9 @@ wildcards = "allow"
 highlight = "all"
 deny = [
   { crate = "openssl" },  # Prefer rustls
-  { crate = "tokio@<1.0" },
-  { crate = "hyper@<0.14" },
-  { crate = "reqwest@<0.11" },
+  { crate = "tokio:<1.0" },
+  { crate = "hyper:<0.14" },
+  { crate = "reqwest:<0.11" },
 ]
 
 [sources]
