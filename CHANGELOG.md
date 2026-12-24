@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Request-level tests for every web adapter (axum, actix-web, warp, poem, tide, rocket, hyper): known provider, unknown provider (404), failed verification (401) and headers reaching the provider.
+- The 20 `rust,ignore` doc examples in `sms-core`, `sms-plivo`, `sms-twilio`, `sms-aws-sns` and `smskit` now compile (`no_run`) under `cargo test --doc`.
 
 ## [0.5.0] - 2026-12-25 (allocated by pm-assist; BREAKING: pre-1.0 minor bump; hotfix)
 

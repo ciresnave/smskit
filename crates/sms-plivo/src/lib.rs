@@ -5,10 +5,10 @@
 //!
 //! ## Sending messages
 //!
-//! ```rust,ignore
+//! ```no_run
 //! use sms_core::{SendRequest, SmsClient};
 //! use sms_plivo::PlivoClient;
-//!
+//! # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
 //! let client = PlivoClient::new("YOUR_AUTH_ID", "YOUR_AUTH_TOKEN");
 //! let response = client.send(SendRequest {
 //!     to: "+14155551234",
@@ -16,12 +16,18 @@
 //!     text: "Hello from Plivo!",
 //! }).await?;
 //! println!("Message ID: {}", response.id);
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! ## Creating from environment variables
 //!
-//! ```rust,ignore
+//! ```no_run
+//! use sms_plivo::PlivoClient;
+//! # fn demo() -> Result<(), sms_core::SmsError> {
 //! let client = PlivoClient::from_env()?;
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! Reads `PLIVO_AUTH_ID` and `PLIVO_AUTH_TOKEN` from the environment.
