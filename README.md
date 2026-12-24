@@ -34,6 +34,25 @@ Includes universal web framework support, a unified dispatch router, fallback ch
 
 ## Quick Start
 
+### Setup
+
+Add the crates you need and an async runtime (every call below is `async`):
+
+```toml
+[dependencies]
+sms-core = "0.4"
+sms-plivo = "0.4"   # and/or sms-twilio, sms-aws-sns
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+The snippets below show the calls only. Run them inside
+`#[tokio::main] async fn main() -> Result<(), Box<dyn std::error::Error>>`.
+Anything that implements the `SmsClient` trait (import it to call `.send()`)
+can be passed to `SmsRouter::with` or wrapped in an `Arc` for `FallbackClient`.
+`from_env()` returns a `Result`. `plivo_client`, `twilio_client`, `sns_client`,
+`primary_client`, `backup_client` and `req` stand for clients and a `SendRequest`
+you have already built. `SmsClient::send` returns `Result<SendResponse, SmsError>`.
+
 ### Sending SMS
 
 ```rust
@@ -97,6 +116,8 @@ use sms_core::OwnedSendRequest;
 let req = OwnedSendRequest::new("+14155551234", "+10005551234", "Hello!");
 let response = client.send(req.as_ref()).await?;
 ```
+
+`TwilioClient::new(account_sid, auth_token)` takes explicit credentials the same way; see the `sms-aws-sns` crate docs for `AwsSnsClient::new`.
 
 ### Environment-Based Construction
 
