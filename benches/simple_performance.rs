@@ -1,8 +1,9 @@
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use sms_core::*;
 use sms_web_generic::WebhookProcessor;
 use smskit::rate_limiter::{RateLimitConfig, RateLimiter};
 use std::collections::HashMap;
+use std::hint::black_box;
 use tokio::runtime::Runtime;
 
 fn benchmark_webhook_processing(c: &mut Criterion) {

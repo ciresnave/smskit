@@ -31,10 +31,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn arg_or_env(flag: &str, env_key: &str) -> String {
     let args: Vec<String> = std::env::args().collect();
-    if let Some(idx) = args.iter().position(|a| a == flag) {
-        if idx + 1 < args.len() {
-            return args[idx + 1].clone();
-        }
+    if let Some(idx) = args.iter().position(|a| a == flag)
+        && idx + 1 < args.len()
+    {
+        return args[idx + 1].clone();
     }
     env::var(env_key)
         .unwrap_or_else(|_| panic!("missing {} (arg {} or env {})", flag, flag, env_key))

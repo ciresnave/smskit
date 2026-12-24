@@ -1,6 +1,6 @@
 [package]
 name = "sms-plivo"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "Plivo backend for smskit."
@@ -11,7 +11,7 @@ default = ["reqwest"]
 axum = ["dep:axum"]
 reqwest = ["dep:reqwest"]
 [dependencies]
-sms-core = { version = "0.3.0", path = "../sms-core" }
+sms-core = { version = "0.4.0", path = "../sms-core" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
@@ -20,10 +20,10 @@ time = { workspace = true }
 uuid = { workspace = true }
 serde_urlencoded = "0.7"
 # HTTP
-reqwest = { version = "0.12", optional = true, features = ["json"] }
+reqwest = { version = "0.13", optional = true, features = ["json"] }
 # Optional web handler
-axum = { version = "0.7", optional = true, default-features = false, features = [
+axum = { version = "0.8.9", optional = true, default-features = false, features = [
 "http1",
 ] }
 [dev-dependencies]
-tokio = { version = "1.0", features = ["rt", "macros"] }
+tokio = { version = "1.55", features = ["rt", "macros"] }

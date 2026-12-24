@@ -1,6 +1,6 @@
 [package]
 name = "sms-core"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "Common traits and types for the smskit multi-provider SMS abstraction."
@@ -16,4 +16,4 @@ time = { workspace = true }
 uuid = { workspace = true }
 
 [dev-dependencies]
-tokio = { version = "1.0", features = ["rt", "macros"] }
+tokio = { version = "1.55", features = ["rt", "macros"] }

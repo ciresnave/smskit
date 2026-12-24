@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-24 (allocated by pm-assist; BREAKING)
+
+### Changed
+
+- **Breaking:** every dependency moved to its latest stable release, including `poem` 3 (public in `sms-web-poem`), `reqwest` 0.13, `thiserror` 2 and `axum` 0.8 in `sms-plivo`.
+- **Breaking:** `actix-web` is used without its default features. If you relied on smskit to enable them (HTTP/2, compression, cookies), enable them on your own `actix-web` dependency.
+- CI actions updated; CI no longer publishes to crates.io or auto-merges pull requests.
+
+### Added
+
+- `LICENSE-APACHE`, matching the declared `MIT OR Apache-2.0`.
+
 ## [0.2.0] - 2024-12-30
 
 ### Added

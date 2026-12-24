@@ -225,7 +225,7 @@ impl KeyGenerator for DefaultKeyGenerator {}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tokio::time::{sleep, Duration};
+    use tokio::time::{Duration, sleep};
 
     #[tokio::test]
     async fn test_rate_limiter_allows_requests_within_limit() {
@@ -357,15 +357,24 @@ mod tests {
     #[test]
     fn extract_client_ip_forwarded_for() {
         let keygen = DefaultKeyGenerator;
-        let headers = vec![("X-Forwarded-For".to_string(), "1.2.3.4, 5.6.7.8".to_string())];
-        assert_eq!(keygen.extract_client_ip(&headers), Some("1.2.3.4".to_string()));
+        let headers = vec![(
+            "X-Forwarded-For".to_string(),
+            "1.2.3.4, 5.6.7.8".to_string(),
+        )];
+        assert_eq!(
+            keygen.extract_client_ip(&headers),
+            Some("1.2.3.4".to_string())
+        );
     }
 
     #[test]
     fn extract_client_ip_real_ip() {
         let keygen = DefaultKeyGenerator;
         let headers = vec![("X-Real-IP".to_string(), "10.0.0.1".to_string())];
-        assert_eq!(keygen.extract_client_ip(&headers), Some("10.0.0.1".to_string()));
+        assert_eq!(
+            keygen.extract_client_ip(&headers),
+            Some("10.0.0.1".to_string())
+        );
     }
 
     #[test]

@@ -282,12 +282,16 @@ mod tests {
         assert!(err.to_string().contains("PLIVO_AUTH_ID"));
 
         // --- missing auth token ---
-        unsafe { std::env::set_var("PLIVO_AUTH_ID", "test-id"); }
+        unsafe {
+            std::env::set_var("PLIVO_AUTH_ID", "test-id");
+        }
         let err = PlivoClient::from_env().unwrap_err();
         assert!(err.to_string().contains("PLIVO_AUTH_TOKEN"));
 
         // --- success ---
-        unsafe { std::env::set_var("PLIVO_AUTH_TOKEN", "test-token"); }
+        unsafe {
+            std::env::set_var("PLIVO_AUTH_TOKEN", "test-token");
+        }
         let client = PlivoClient::from_env().unwrap();
         assert_eq!(client.auth_id, "test-id");
         assert_eq!(client.auth_token, "test-token");

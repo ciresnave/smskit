@@ -33,7 +33,7 @@
 //! URL via [`TwilioClient::with_webhook_url`] to enable it.
 
 use async_trait::async_trait;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use serde::{Deserialize, Serialize};
 use sha1::Sha1;
 use sms_core::{
@@ -138,8 +138,8 @@ impl TwilioClient {
             data.push_str(value);
         }
 
-        let mut mac =
-            HmacSha1::new_from_slice(self.auth_token.as_bytes()).expect("HMAC accepts any key size");
+        let mut mac = HmacSha1::new_from_slice(self.auth_token.as_bytes())
+            .expect("HMAC accepts any key size");
         mac.update(data.as_bytes());
         let result = mac.finalize();
         use base64::Engine;
@@ -312,16 +312,18 @@ mod tests {
 
     #[test]
     fn with_base_url_overrides() {
-        let client = TwilioClient::new("AC123", "token")
-            .with_base_url("http://localhost:9999");
+        let client = TwilioClient::new("AC123", "token").with_base_url("http://localhost:9999");
         assert_eq!(client.base_url, "http://localhost:9999");
     }
 
     #[test]
     fn with_webhook_url_sets_url() {
-        let client = TwilioClient::new("AC123", "token")
-            .with_webhook_url("https://example.com/webhook");
-        assert_eq!(client.webhook_url, Some("https://example.com/webhook".into()));
+        let client =
+            TwilioClient::new("AC123", "token").with_webhook_url("https://example.com/webhook");
+        assert_eq!(
+            client.webhook_url,
+            Some("https://example.com/webhook".into())
+        );
     }
 
     // All from_env tests combined to avoid parallel env var races.
@@ -340,12 +342,16 @@ mod tests {
         assert!(err.to_string().contains("TWILIO_ACCOUNT_SID"));
 
         // --- missing auth token ---
-        unsafe { std::env::set_var("TWILIO_ACCOUNT_SID", "AC-test"); }
+        unsafe {
+            std::env::set_var("TWILIO_ACCOUNT_SID", "AC-test");
+        }
         let err = TwilioClient::from_env().unwrap_err();
         assert!(err.to_string().contains("TWILIO_AUTH_TOKEN"));
 
         // --- success ---
-        unsafe { std::env::set_var("TWILIO_AUTH_TOKEN", "test-token"); }
+        unsafe {
+            std::env::set_var("TWILIO_AUTH_TOKEN", "test-token");
+        }
         let client = TwilioClient::from_env().unwrap();
         assert_eq!(client.account_sid, "AC-test");
         assert_eq!(client.auth_token, "test-token");
@@ -491,7 +497,11 @@ mod tests {
         // The signature should be a valid base64 string
         assert!(!sig.is_empty());
         use base64::Engine;
-        assert!(base64::engine::general_purpose::STANDARD.decode(&sig).is_ok());
+        assert!(
+            base64::engine::general_purpose::STANDARD
+                .decode(&sig)
+                .is_ok()
+        );
     }
 
     #[test]
@@ -504,23 +514,33 @@ mod tests {
 
     #[test]
     fn verify_fails_when_signature_missing() {
-        let client = TwilioClient::new("AC123", "token")
-            .with_webhook_url("https://example.com/webhook");
+        let client =
+            TwilioClient::new("AC123", "token").with_webhook_url("https://example.com/webhook");
         let body = b"From=%2B1&To=%2B2&Body=hi";
         let result = client.verify(&vec![], body);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("missing X-Twilio-Signature"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("missing X-Twilio-Signature")
+        );
     }
 
     #[test]
     fn verify_fails_with_wrong_signature() {
-        let client = TwilioClient::new("AC123", "token")
-            .with_webhook_url("https://example.com/webhook");
+        let client =
+            TwilioClient::new("AC123", "token").with_webhook_url("https://example.com/webhook");
         let body = b"From=%2B1&To=%2B2&Body=hi";
         let headers = vec![("X-Twilio-Signature".to_string(), "badsignature".to_string())];
         let result = client.verify(&headers, body);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("invalid Twilio signature"));
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("invalid Twilio signature")
+        );
     }
 
     #[test]

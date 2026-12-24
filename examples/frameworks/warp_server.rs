@@ -1,7 +1,7 @@
 //! Example SMS webhook server using Warp
 use sms_core::InboundRegistry;
 use sms_plivo::PlivoClient;
-use sms_web_warp::{webhook_filter, AppState};
+use sms_web_warp::{AppState, webhook_filter};
 use std::sync::Arc;
 use warp::Filter;
 

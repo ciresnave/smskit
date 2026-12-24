@@ -1,6 +1,6 @@
 [package]
 name = "sms-twilio"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "Twilio SMS provider implementation for smskit."
@@ -9,12 +9,12 @@ homepage = "https://github.com/ciresnave/smskit"
 keywords = ["sms", "twilio", "webhook", "provider"]
 categories = ["api-bindings", "web-programming"]
 [dependencies]
-sms-core = { version = "0.3.0", path = "../sms-core" }
-reqwest = { version = "0.12", features = ["json"] }
-base64 = "0.22"
-hmac = "0.12"
-sha1 = "0.10"
-url = "2.5"
+sms-core = { version = "0.4.0", path = "../sms-core" }
+reqwest = { version = "0.13", features = ["json", "form"] }
+base64 = "0.23"
+hmac = "0.13"
+sha1 = "0.11"
+url = "2.5.9"
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
@@ -24,5 +24,5 @@ tracing = { workspace = true }
 serde_urlencoded = "0.7"
 
 [dev-dependencies]
-tokio = { version = "1.0", features = ["rt", "macros"] }
+tokio = { version = "1.55", features = ["rt", "macros"] }
 uuid = { workspace = true }

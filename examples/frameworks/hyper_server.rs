@@ -1,11 +1,11 @@
 //! Example SMS webhook server using raw Hyper
-use std::sync::Arc;
 use hyper::server::conn::http1;
 use hyper_util::rt::TokioIo;
-use tokio::net::TcpListener;
 use sms_core::InboundRegistry;
 use sms_plivo::PlivoClient;
-use sms_web_hyper::{make_service, AppState};
+use sms_web_hyper::{AppState, make_service};
+use std::sync::Arc;
+use tokio::net::TcpListener;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
@@ -31,10 +31,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
                 async move { service(req).await }
             });
 
-            if let Err(err) = http1::Builder::new()
-                .serve_connection(io, service_fn)
-                .await
-            {
+            if let Err(err) = http1::Builder::new().serve_connection(io, service_fn).await {
                 eprintln!("Error serving connection: {:?}", err);
             }
         });

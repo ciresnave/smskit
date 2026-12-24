@@ -136,9 +136,13 @@ mod tests {
             "fake"
         }
 
-        fn parse_inbound(&self, _headers: &Headers, body: &[u8]) -> Result<InboundMessage, SmsError> {
-            let text = String::from_utf8(body.to_vec())
-                .map_err(|e| SmsError::Invalid(e.to_string()))?;
+        fn parse_inbound(
+            &self,
+            _headers: &Headers,
+            body: &[u8],
+        ) -> Result<InboundMessage, SmsError> {
+            let text =
+                String::from_utf8(body.to_vec()).map_err(|e| SmsError::Invalid(e.to_string()))?;
             Ok(InboundMessage {
                 id: Some("fake-id".into()),
                 from: "+1111".into(),
@@ -159,7 +163,11 @@ mod tests {
             "fail-verify"
         }
 
-        fn parse_inbound(&self, _headers: &Headers, _body: &[u8]) -> Result<InboundMessage, SmsError> {
+        fn parse_inbound(
+            &self,
+            _headers: &Headers,
+            _body: &[u8],
+        ) -> Result<InboundMessage, SmsError> {
             unreachable!("should not be called if verify fails");
         }
 
@@ -176,7 +184,11 @@ mod tests {
             "fail-parse"
         }
 
-        fn parse_inbound(&self, _headers: &Headers, _body: &[u8]) -> Result<InboundMessage, SmsError> {
+        fn parse_inbound(
+            &self,
+            _headers: &Headers,
+            _body: &[u8],
+        ) -> Result<InboundMessage, SmsError> {
             Err(SmsError::Invalid("cannot parse this".into()))
         }
     }
