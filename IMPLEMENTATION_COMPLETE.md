@@ -8,7 +8,7 @@ This document summarizes the comprehensive implementation of SMS Kit, covering A
 
 ### 1. Security & Dependencies ✅
 
-- **Removed unmaintained dependencies**: Eliminated `tide` (unmaintained, security vulnerabilities)
+- **Unmaintained dependencies**: `tide` is unmaintained but the `sms-web-tide` adapter is kept; its advisories are ignored with dated reasons in `deny.toml`
 - **Updated framework versions**: All dependencies use latest stable versions
 - **Security audit tooling**: Added `cargo-audit` and `cargo-deny` for continuous security monitoring
 - **Dependency management**: Comprehensive `deny.toml` configuration for license and security compliance
