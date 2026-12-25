@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-25 (allocated by pm-assist; BREAKING: pre-1.0 minor bump; hotfix)
+
+### Changed
+
+- **Breaking:** `sms-twilio`: `verify` requires `webhook_url` unless verification is disabled explicitly with `TwilioClient::without_signature_verification()`; the signature compare is constant time.
+
 ## [0.4.1] - 2026-12-25 (allocated by pm-assist; docs only, not breaking)
 
 ### Changed

@@ -29,8 +29,11 @@
 //! ## Webhook signature verification
 //!
 //! The [`InboundWebhook`](sms_core::InboundWebhook) implementation includes
-//! Twilio request signature verification using HMAC-SHA1.  Pass your webhook
-//! URL via [`TwilioClient::with_webhook_url`] to enable it.
+//! Twilio request signature verification using HMAC-SHA1.  Verification
+//! requires the webhook URL: pass it via [`TwilioClient::with_webhook_url`].
+//! Without it, `verify` returns an error unless you call
+//! [`TwilioClient::without_signature_verification`].  The signature comparison
+//! is constant time.
 
 use async_trait::async_trait;
 use hmac::{Hmac, KeyInit, Mac};
@@ -57,6 +60,7 @@ type HmacSha1 = Hmac<Sha1>;
 /// | [`TwilioClient::from_env`] | Read `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` from env |
 /// | [`TwilioClient::with_base_url`] | Override the API base URL (for testing) |
 /// | [`TwilioClient::with_webhook_url`] | Set the webhook URL for signature verification |
+/// | [`TwilioClient::without_signature_verification`] | Turn webhook signature verification off |
 #[derive(Clone, Debug)]
 pub struct TwilioClient {
     /// Twilio Account SID.
@@ -66,9 +70,11 @@ pub struct TwilioClient {
     /// API base URL; override with [`with_base_url`](TwilioClient::with_base_url)
     /// for testing.
     pub base_url: String,
-    /// Webhook URL used for signature verification. If `None`, signature
-    /// verification is skipped.
+    /// Webhook URL used for signature verification. Required by
+    /// [`InboundWebhook::verify`] unless verification is disabled with
+    /// [`without_signature_verification`](TwilioClient::without_signature_verification).
     pub webhook_url: Option<String>,
+    verification_disabled: bool,
     http: reqwest::Client,
 }
 
@@ -87,6 +93,7 @@ impl TwilioClient {
             auth_token: auth_token.into(),
             base_url: "https://api.twilio.com".to_string(),
             webhook_url: None,
+            verification_disabled: false,
             http: reqwest::Client::new(),
         }
     }
@@ -120,16 +127,27 @@ impl TwilioClient {
     ///
     /// Twilio signs webhook requests using your Auth Token and the full
     /// request URL.  If this is set, [`InboundWebhook::verify`] will check
-    /// the `X-Twilio-Signature` header.  If not set, verification is skipped.
+    /// the `X-Twilio-Signature` header.  If not set, `verify` returns an error
+    /// unless [`without_signature_verification`](TwilioClient::without_signature_verification)
+    /// was called.
     pub fn with_webhook_url(mut self, url: impl Into<String>) -> Self {
         self.webhook_url = Some(url.into());
+        self
+    }
+
+    /// Turn webhook signature verification off.
+    ///
+    /// Without this and without [`with_webhook_url`](TwilioClient::with_webhook_url),
+    /// [`InboundWebhook::verify`] returns an error.
+    pub fn without_signature_verification(mut self) -> Self {
+        self.verification_disabled = true;
         self
     }
 
     /// Compute the expected Twilio signature for a given URL and POST params.
     ///
     /// Algorithm: HMAC-SHA1(auth_token, url + sorted(key=value pairs)), base64-encoded.
-    fn compute_signature(&self, url: &str, params: &[(String, String)]) -> String {
+    fn mac_for(&self, url: &str, params: &[(String, String)]) -> HmacSha1 {
         let mut data = url.to_string();
         let mut sorted_params = params.to_vec();
         sorted_params.sort_by(|a, b| a.0.cmp(&b.0));
@@ -141,7 +159,12 @@ impl TwilioClient {
         let mut mac = HmacSha1::new_from_slice(self.auth_token.as_bytes())
             .expect("HMAC accepts any key size");
         mac.update(data.as_bytes());
-        let result = mac.finalize();
+        mac
+    }
+
+    #[cfg(test)]
+    fn compute_signature(&self, url: &str, params: &[(String, String)]) -> String {
+        let result = self.mac_for(url, params).finalize();
         use base64::Engine;
         base64::engine::general_purpose::STANDARD.encode(result.into_bytes())
     }
@@ -263,10 +286,15 @@ impl InboundWebhook for TwilioClient {
     }
 
     fn verify(&self, headers: &Headers, body: &[u8]) -> Result<(), SmsError> {
-        let webhook_url = match &self.webhook_url {
-            Some(url) => url,
-            None => return Ok(()), // No webhook URL configured; skip verification
-        };
+        if self.verification_disabled {
+            return Ok(());
+        }
+        let webhook_url = self.webhook_url.as_ref().ok_or_else(|| {
+            SmsError::Auth(
+                "webhook_url is not set: call with_webhook_url, or without_signature_verification to disable verification"
+                    .into(),
+            )
+        })?;
 
         // Extract the X-Twilio-Signature header
         let signature = headers
@@ -284,13 +312,14 @@ impl InboundWebhook for TwilioClient {
         let params: Vec<(String, String)> = serde_urlencoded::from_bytes(body)
             .map_err(|e| SmsError::Invalid(format!("form decode for verification: {}", e)))?;
 
-        let expected = self.compute_signature(webhook_url, &params);
-
-        if expected == signature {
-            Ok(())
-        } else {
-            Err(SmsError::Auth("invalid Twilio signature".into()))
-        }
+        // The comparison is constant time (`Mac::verify_slice`).
+        use base64::Engine;
+        let provided = base64::engine::general_purpose::STANDARD
+            .decode(signature)
+            .map_err(|_| SmsError::Auth("invalid Twilio signature".into()))?;
+        self.mac_for(webhook_url, &params)
+            .verify_slice(&provided)
+            .map_err(|_| SmsError::Auth("invalid Twilio signature".into()))
     }
 }
 
@@ -505,11 +534,55 @@ mod tests {
     }
 
     #[test]
-    fn verify_skipped_when_no_webhook_url() {
+    fn verify_requires_webhook_url_unless_disabled() {
         let client = TwilioClient::new("AC123", "token");
-        // No webhook_url set — should always succeed
         let result = client.verify(&vec![], b"anything");
-        assert!(result.is_ok());
+        match result {
+            Err(SmsError::Auth(msg)) => assert!(msg.contains("webhook_url"), "{msg}"),
+            other => panic!("expected an Auth error, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn verify_can_be_disabled_explicitly() {
+        let client = TwilioClient::new("AC123", "token").without_signature_verification();
+        assert!(client.verify(&vec![], b"anything").is_ok());
+    }
+
+    #[test]
+    fn explicit_opt_out_does_not_depend_on_webhook_url() {
+        // A configured URL still verifies unless the opt-out is called after it.
+        let client = TwilioClient::new("AC123", "token")
+            .with_webhook_url("https://example.com/webhook")
+            .without_signature_verification();
+        assert!(client.verify(&vec![], b"anything").is_ok());
+    }
+
+    #[test]
+    fn verify_rejects_signature_that_is_not_base64() {
+        let client =
+            TwilioClient::new("AC123", "token").with_webhook_url("https://example.com/webhook");
+        let headers = vec![(
+            "X-Twilio-Signature".to_string(),
+            "!!not base64!!".to_string(),
+        )];
+        let result = client.verify(&headers, b"From=%2B1&To=%2B2&Body=hi");
+        assert!(
+            matches!(result, Err(SmsError::Auth(ref m)) if m.contains("invalid Twilio signature"))
+        );
+    }
+
+    #[test]
+    fn verify_rejects_a_signature_of_the_wrong_length() {
+        let client = TwilioClient::new("AC123", "my-secret-token")
+            .with_webhook_url("https://example.com/webhook");
+        let body = b"Body=hi&From=%2B1&To=%2B2";
+        let params: Vec<(String, String)> = serde_urlencoded::from_bytes(body).unwrap();
+        let good = client.compute_signature("https://example.com/webhook", &params);
+        for bad in [good[..good.len() - 4].to_string(), format!("{good}AAAA")] {
+            let headers = vec![("X-Twilio-Signature".to_string(), bad)];
+            assert!(client.verify(&headers, body).is_err());
+        }
     }
 
     #[test]
