@@ -81,7 +81,11 @@ mod tests {
             "echo"
         }
 
-        fn parse_inbound(&self, _h: &Headers, body: &[u8]) -> std::result::Result<InboundMessage, SmsError> {
+        fn parse_inbound(
+            &self,
+            _h: &Headers,
+            body: &[u8],
+        ) -> std::result::Result<InboundMessage, SmsError> {
             Ok(InboundMessage {
                 id: Some("echo-id".into()),
                 from: "+1111".into(),
@@ -102,7 +106,11 @@ mod tests {
             "needs-token"
         }
 
-        fn parse_inbound(&self, _h: &Headers, _b: &[u8]) -> std::result::Result<InboundMessage, SmsError> {
+        fn parse_inbound(
+            &self,
+            _h: &Headers,
+            _b: &[u8],
+        ) -> std::result::Result<InboundMessage, SmsError> {
             Err(SmsError::Invalid("cannot parse this".into()))
         }
 
@@ -124,7 +132,9 @@ mod tests {
     use tide::http::{Method, Request, Response, StatusCode};
 
     async fn call(provider: &str, token: bool) -> (StatusCode, Option<String>, String) {
-        let mut app = tide::with_state(AppState { registry: registry() });
+        let mut app = tide::with_state(AppState {
+            registry: registry(),
+        });
         configure_routes(&mut app);
         let mut req = Request::new(
             Method::Post,

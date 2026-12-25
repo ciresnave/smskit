@@ -128,8 +128,13 @@ mod tests {
     use warp::http::StatusCode;
 
     async fn call(method: &str, path: &str, token: bool) -> (StatusCode, String, String) {
-        let filter = webhook_filter(AppState { registry: registry() });
-        let mut req = warp::test::request().method(method).path(path).body("hello");
+        let filter = webhook_filter(AppState {
+            registry: registry(),
+        });
+        let mut req = warp::test::request()
+            .method(method)
+            .path(path)
+            .body("hello");
         if token {
             req = req.header("x-token", "ok");
         }

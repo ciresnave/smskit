@@ -117,48 +117,59 @@ mod tests {
             .with(Arc::new(NeedsToken))
     }
 
-    use poem::{Route, endpoint::Endpoint, http::StatusCode, post, test::TestClient, EndpointExt};
+    use poem::{
+        Endpoint, EndpointExt, IntoResponse, Request, Response, Route,
+        http::{Method, StatusCode},
+        post,
+    };
 
-    fn client() -> TestClient<impl Endpoint> {
+    /// Sends one request through the mounted route, in process.
+    async fn send(path: &str, token: Option<&str>, body: &'static str) -> Response {
         let app = Route::new()
             .at("/webhooks/:provider", post(unified_webhook))
-            .data(AppState { registry: registry() });
-        TestClient::new(app)
+            .data(AppState {
+                registry: registry(),
+            });
+        let mut req = Request::builder()
+            .method(Method::POST)
+            .uri(path.parse().unwrap());
+        if let Some(t) = token {
+            req = req.header("x-token", t);
+        }
+        match app.call(req.body(body)).await {
+            Ok(resp) => resp.into_response(),
+            Err(err) => err.into_response(),
+        }
     }
 
     #[tokio::test]
     async fn known_provider_returns_200_json_with_normalized_message() {
-        let resp = client().post("/webhooks/echo").body("hello").send().await;
-        resp.assert_status_is_ok();
-        resp.assert_content_type("application/json");
-        let body = resp.0.into_body().into_string().await.unwrap();
+        let resp = send("/webhooks/echo", None, "hello").await;
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert_eq!(resp.content_type(), Some("application/json"));
+        let body = resp.into_body().into_string().await.unwrap();
         assert!(body.contains("echo-id"), "{body}");
         assert!(body.contains("hello"), "{body}");
     }
 
     #[tokio::test]
     async fn unknown_provider_returns_404() {
-        let resp = client().post("/webhooks/nope").body("x").send().await;
-        resp.assert_status(StatusCode::NOT_FOUND);
-        let body = resp.0.into_body().into_string().await.unwrap();
+        let resp = send("/webhooks/nope", None, "x").await;
+        assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+        let body = resp.into_body().into_string().await.unwrap();
         assert!(body.contains("unknown provider"), "{body}");
     }
 
     #[tokio::test]
     async fn failed_verification_returns_401() {
-        let resp = client().post("/webhooks/needs-token").body("x").send().await;
-        resp.assert_status(StatusCode::UNAUTHORIZED);
+        let resp = send("/webhooks/needs-token", None, "x").await;
+        assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
     }
 
     #[tokio::test]
     async fn request_headers_reach_the_provider() {
-        let resp = client()
-            .post("/webhooks/needs-token")
-            .header("x-token", "ok")
-            .body("x")
-            .send()
-            .await;
+        let resp = send("/webhooks/needs-token", Some("ok"), "x").await;
         // Verification passes, so the provider's parse error (400) is reached.
-        resp.assert_status(StatusCode::BAD_REQUEST);
+        assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
     }
 }

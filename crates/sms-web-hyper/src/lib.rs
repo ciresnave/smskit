@@ -170,7 +170,9 @@ mod tests {
     async fn roundtrip(path: &str, extra_header: &str) -> String {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
-        let state = AppState { registry: registry() };
+        let state = AppState {
+            registry: registry(),
+        };
         tokio::spawn(async move {
             let (stream, _) = listener.accept().await.unwrap();
             let svc = hyper::service::service_fn(move |req| handle_webhook(req, state.clone()));
@@ -192,7 +194,11 @@ mod tests {
     async fn known_provider_returns_200_json_with_normalized_message() {
         let out = roundtrip("/webhooks/echo", "").await;
         assert!(out.starts_with("HTTP/1.1 200"), "{out}");
-        assert!(out.to_lowercase().contains("content-type: application/json"), "{out}");
+        assert!(
+            out.to_lowercase()
+                .contains("content-type: application/json"),
+            "{out}"
+        );
         assert!(out.contains("echo-id"), "{out}");
         assert!(out.contains("hello"), "{out}");
     }

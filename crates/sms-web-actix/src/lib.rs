@@ -122,12 +122,8 @@ mod tests {
 
     #[actix_web::test]
     async fn known_provider_returns_200_with_normalized_message() {
-        let app = test::init_service(
-            App::new()
-                .app_data(app_data())
-                .configure(configure_routes),
-        )
-        .await;
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
         let req = test::TestRequest::post()
             .uri("/webhooks/echo")
             .set_payload("hello")
@@ -145,12 +141,8 @@ mod tests {
 
     #[actix_web::test]
     async fn unknown_provider_returns_404() {
-        let app = test::init_service(
-            App::new()
-                .app_data(app_data())
-                .configure(configure_routes),
-        )
-        .await;
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
         let req = test::TestRequest::post()
             .uri("/webhooks/nope")
             .set_payload("x")
@@ -164,12 +156,8 @@ mod tests {
 
     #[actix_web::test]
     async fn failed_verification_returns_401() {
-        let app = test::init_service(
-            App::new()
-                .app_data(app_data())
-                .configure(configure_routes),
-        )
-        .await;
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
         let req = test::TestRequest::post()
             .uri("/webhooks/needs-token")
             .set_payload("x")
@@ -180,12 +168,8 @@ mod tests {
 
     #[actix_web::test]
     async fn request_headers_reach_the_provider() {
-        let app = test::init_service(
-            App::new()
-                .app_data(app_data())
-                .configure(configure_routes),
-        )
-        .await;
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
         let req = test::TestRequest::post()
             .uri("/webhooks/needs-token")
             .insert_header(("x-token", "ok"))
@@ -198,12 +182,8 @@ mod tests {
 
     #[actix_web::test]
     async fn get_is_not_routed() {
-        let app = test::init_service(
-            App::new()
-                .app_data(app_data())
-                .configure(configure_routes),
-        )
-        .await;
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
         let req = test::TestRequest::get().uri("/webhooks/echo").to_request();
         let resp = test::call_service(&app, req).await;
         assert_eq!(resp.status().as_u16(), 405);

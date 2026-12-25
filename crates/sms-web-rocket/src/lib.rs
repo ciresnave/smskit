@@ -158,7 +158,9 @@ mod tests {
 
     fn client() -> Client {
         let rocket = rocket::build()
-            .manage(AppState { registry: registry() })
+            .manage(AppState {
+                registry: registry(),
+            })
             .mount("/", rocket::routes![unified_webhook]);
         Client::tracked(rocket).unwrap()
     }
@@ -166,8 +168,7 @@ mod tests {
     #[test]
     fn known_provider_returns_200_json_with_normalized_message() {
         let client = client();
-        let resp = client
-            .post("/webhooks/echo").body("hello").dispatch();
+        let resp = client.post("/webhooks/echo").body("hello").dispatch();
         assert_eq!(resp.status(), Status::Ok);
         assert_eq!(resp.content_type(), Some(ContentType::JSON));
         let body = resp.into_string().unwrap();
@@ -178,8 +179,7 @@ mod tests {
     #[test]
     fn unknown_provider_returns_404() {
         let client = client();
-        let resp = client
-            .post("/webhooks/nope").body("x").dispatch();
+        let resp = client.post("/webhooks/nope").body("x").dispatch();
         assert_eq!(resp.status(), Status::NotFound);
         let body = resp.into_string().unwrap();
         assert!(body.contains("unknown provider"), "{body}");
@@ -188,8 +188,7 @@ mod tests {
     #[test]
     fn failed_verification_returns_401() {
         let client = client();
-        let resp = client
-            .post("/webhooks/needs-token").body("x").dispatch();
+        let resp = client.post("/webhooks/needs-token").body("x").dispatch();
         assert_eq!(resp.status(), Status::Unauthorized);
     }
 
