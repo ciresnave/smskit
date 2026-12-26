@@ -254,3 +254,8 @@ mod tests {
         assert_eq!(response.status.as_u16(), 200);
     }
 }
+
+/// Compiles and runs the code blocks of the crate README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
