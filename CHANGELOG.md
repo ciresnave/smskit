@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `sms-web-axum`: webhook replies are now sent with the `Content-Type` the processor declares (`application/json`). They were sent as `text/plain; charset=utf-8`.
-- `sms-web-poem`: `unified_webhook` is now a Poem handler (`#[poem::handler]`). Without it the function could not be mounted on a `poem::Route`.
+- `sms-web-axum`: webhook replies carry the `Content-Type` the processor declares (`application/json`).
+- `sms-web-poem`: `unified_webhook` is a Poem handler (`#[poem::handler]`) and mounts on a `poem::Route`.
 
 ### Changed
 
