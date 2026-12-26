@@ -96,7 +96,7 @@
 //!
 //! ## Configuration
 //!
-//! Layered configuration from TOML files and `SMSKIT_`-prefixed environment variables:
+//! Layered configuration from TOML files and `SMSKIT__`-prefixed environment variables:
 //!
 //! ```no_run
 //! use smskit::config::AppConfig;

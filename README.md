@@ -1,6 +1,6 @@
 # smskit -- Universal Multi-Provider SMS Toolkit for Rust
 
-**Status:** v0.4.0 -- Complete framework-agnostic SMS abstraction with unified dispatch, fallback chaining, and support for every major Rust web framework.
+**Status:** v0.6.0 -- Complete framework-agnostic SMS abstraction with unified dispatch, fallback chaining, and support for every major Rust web framework.
 
 ## Why smskit?
 
@@ -40,8 +40,8 @@ Add the crates you need and an async runtime (every call below is `async`):
 
 ```toml
 [dependencies]
-sms-core = "0.4"
-sms-plivo = "0.4"   # and/or sms-twilio, sms-aws-sns
+sms-core = "0.6"
+sms-plivo = "0.6"   # and/or sms-twilio, sms-aws-sns
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -77,7 +77,7 @@ println!("Message sent with ID: {}", response.id);
 ### Unified Dispatch (no provider imports needed)
 
 ```rust
-use sms_core::{SmsRouter, SendRequest};
+use sms_core::{SmsRouter, SendRequest, SmsClient};
 
 let router = SmsRouter::new()
     .with("plivo", plivo_client)
@@ -86,7 +86,7 @@ let router = SmsRouter::new()
     .default_provider("plivo");
 
 // Dispatch by name:
-router.send_via("twilio", req).await?;
+router.send_via("twilio", req.clone()).await?;
 
 // Or use the default:
 router.send(req).await?;
@@ -95,7 +95,7 @@ router.send(req).await?;
 ### Fallback Chaining
 
 ```rust
-use sms_core::FallbackClient;
+use sms_core::{FallbackClient, SmsClient};
 use std::sync::Arc;
 
 let client = FallbackClient::new(vec![
@@ -110,7 +110,7 @@ let response = client.send(req).await?;
 ### Owned Requests for Async Contexts
 
 ```rust
-use sms_core::OwnedSendRequest;
+use sms_core::{OwnedSendRequest, SmsClient};
 
 // Owns its data -- can be held across .await points
 let req = OwnedSendRequest::new("+14155551234", "+10005551234", "Hello!");
@@ -155,6 +155,29 @@ All frameworks receive the same normalized `InboundMessage`:
 - POST `http://yourserver.com/webhooks/twilio`
 - POST `http://yourserver.com/webhooks/aws-sns`
 
+To receive Twilio webhooks, build the client with `TwilioClient::new(sid, token).with_webhook_url("<the public URL Twilio calls>")`, or turn verification off with `.without_signature_verification()`. Without either, `verify` returns an error.
+
+The URLs exist once you mount a web adapter. With Axum (`sms-web-axum = "0.6"`, `axum = "0.8"` and tokio's `net` feature in `[dependencies]`), as in `examples/unified_webhook.rs`:
+
+```rust
+use axum::{Router, routing::post};
+use sms_core::InboundRegistry;
+use sms_web_axum::{AppState, unified_webhook};
+use std::sync::Arc;
+
+// Register every provider you receive from; the registry key is the provider's name.
+let registry = InboundRegistry::new()
+    .with(Arc::new(plivo))
+    .with(Arc::new(twilio))
+    .with(Arc::new(aws));
+let app = Router::new()
+    .route("/webhooks/{provider}", post(unified_webhook))
+    .with_state(AppState { registry });
+
+let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
+axum::serve(listener, app).await?;
+```
+
 ## SMS Providers
 
 | Provider | Crate | Send | Webhooks | Signature Verification | `from_env()` |
@@ -189,7 +212,7 @@ cargo run --example generic_integration
 cargo run --example unified_webhook
 cargo run --example warp_server --features warp
 cargo run --example actix_server --features actix-web
-cargo run --example hyper_server --features hyper
+cargo run --example hyper_server --features "hyper hyper-util"
 ```
 
 ## Configuration
@@ -200,7 +223,9 @@ Copy `config/default.toml` and adjust for your environment. Configuration loads 
 2. `config/default.toml`
 3. `config/{environment}.toml` (set `RUN_MODE=production`)
 4. `config/local.toml` (gitignored)
-5. `SMSKIT_` prefixed environment variables (nested keys use `__`, e.g. `SMSKIT_SERVER__PORT`)
+5. `SMSKIT__` prefixed environment variables (a double underscore follows the prefix and separates nested keys, e.g. `SMSKIT__SERVER__PORT`)
+
+These files and variables are read by `smskit::config::AppConfig::load()`; the bundled examples do not call it.
 
 ## License
 

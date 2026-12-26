@@ -1,6 +1,6 @@
 # SMSKit default configuration
 # Override per-environment in config/{development,staging,production}.toml
-# or via SMSKIT_ prefixed environment variables (e.g. SMSKIT__SERVER__PORT=8080)
+# or via SMSKIT__ prefixed environment variables (e.g. SMSKIT__SERVER__PORT=8080)
 
 [server]
 host = "0.0.0.0"
