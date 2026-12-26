@@ -1,3 +1,5 @@
+//! Hyper integration for smskit: [`handle_webhook`] serves paths of the form `/webhooks/{provider}`, and [`make_service`] wraps it as a service.
+
 use http_body_util::{BodyExt, Full};
 use hyper::{HeaderMap, Request, Response, StatusCode, Uri};
 use sms_core::{Headers, InboundRegistry};

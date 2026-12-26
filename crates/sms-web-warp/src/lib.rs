@@ -1,3 +1,5 @@
+//! Warp integration for smskit: [`webhook_filter`] matches `POST /webhooks/{provider}`.
+
 use bytes::Bytes;
 use sms_core::{Headers, InboundRegistry};
 use sms_web_generic::{HeaderConverter, ResponseConverter, WebhookProcessor};

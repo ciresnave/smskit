@@ -1,6 +1,6 @@
 # Crate documentation claims census
 
-Claims in the crate-level docs (`//!`) of `crates/*/src/lib.rs` at `74d4de6`, with the test that covers each (by name) or a named hand check, or **UNTESTED** with the reason. The crates ship no `README.md` files; the root `README.md` is covered by `docs/README-CLAIMS.md`. `sms-web-actix`, `-hyper`, `-poem`, `-tide` and `-warp` have no crate-level docs; `sms-web-axum` and `sms-web-generic` document items only (generic has 11 crate-doc lines).
+Claims in the crate-level docs (`//!`) of `crates/*/src/lib.rs` at `74d4de6`, with the test that covers each (by name) or a named hand check, or **UNTESTED** with the reason. The crates ship no `README.md` files; the root `README.md` is covered by `docs/README-CLAIMS.md`. The five adapters `sms-web-actix`, `-hyper`, `-poem`, `-tide` and `-warp` carry a one-line crate doc that names the route the adapter registers; `sms-web-axum` documents its items only.
 
 **Read, not run:** test names come from reading the source; the suite passed at `74d4de6` (gate: fmt, clippy `-D warnings`, test, deny all 0).
 
@@ -25,10 +25,22 @@ Claims in the crate-level docs (`//!`) of `crates/*/src/lib.rs` at `74d4de6`, wi
 | 17 | `sms-web-generic` | `WebhookProcessor` runs verify, then parse, then respond, for any framework | `known_provider_returns_200`, `unknown_provider_returns_404`, `verification_failure_returns_401`, `parse_failure_returns_400`, `processor_passes_headers_to_provider` | tested |
 | 18 | `sms-web-generic` | Adapters convert native request and response types through `HeaderConverter` and `ResponseConverter` | each adapter's request tests: `known_provider_returns_200_json_with_normalized_message`, `request_headers_reach_the_provider` (axum and actix: `known_provider_returns_200_with_normalized_message`) | tested (in-process requests) |
 | 19 | `sms-web-rocket` | Rocket web framework integration for webhook processing | `known_provider_returns_200_json_with_normalized_message`, `unknown_provider_returns_404`, `failed_verification_returns_401`, `request_headers_reach_the_provider` | tested |
-| 20 | `sms-web-axum` | Handler doc: `POST /webhooks/:provider` | the route is mounted as `/webhooks/{provider}` in the same file (`lib.rs:122`) and the request tests use `/webhooks/{provider}` | hand check: `grep -n "webhooks/" crates/sms-web-axum/src/lib.rs` prints both spellings; this branch makes the doc line say `{provider}` |
+| 20 | `sms-web-axum` | The handler doc shows the route as `POST /webhooks/{provider}` | the route is mounted as `/webhooks/{provider}` (`lib.rs:122`) and the request tests send to `/webhooks/echo` | hand check: `grep -n "webhooks/" crates/sms-web-axum/src/lib.rs` prints `{provider}` in the doc and in the route |
+| 21 | `sms-web-actix` | Crate doc: configure_routes registers `POST /webhooks/{provider}` | `known_provider_returns_200_with_normalized_message` (`/webhooks/echo`), `unknown_provider_returns_404` | tested |
+| 22 | `sms-web-hyper` | Crate doc: `handle_webhook` serves `/webhooks/{provider}` | `known_provider_returns_200_json_with_normalized_message` (`/webhooks/echo`), `unknown_provider_returns_404` | tested |
+| 23 | `sms-web-poem` | Crate doc: `unified_webhook` mounts at `/webhooks/:provider` | `known_provider_returns_200_json_with_normalized_message` (mounted at `/webhooks/:provider`), `unknown_provider_returns_404` | tested |
+| 24 | `sms-web-tide` | Crate doc: `configure_routes` registers `POST /webhooks/:provider` | `known_provider_returns_200_json_with_normalized_message`, `unknown_provider_returns_404` | tested |
+| 25 | `sms-web-warp` | Crate doc: `webhook_filter` matches `POST /webhooks/{provider}` | `known_provider_returns_200_json_with_normalized_message` (`POST /webhooks/echo`), `unknown_provider_returns_404` | tested |
+
+## Live checks for AWS SNS (hand-check recipes; not run for this census)
+
+Both need an AWS account with SNS SMS enabled (sandbox accounts can send only to verified numbers).
+
+1. Send (claim 14): set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`; in a scratch crate depending on `sms-core` and `sms-aws-sns`, call `AwsSnsClient::from_env()?.send(SendRequest { to: "<a number you own>", from: "<sender>", text: "check" }).await?`. Expected: `Ok`, `response.provider == "aws-sns"`, a non-empty `response.id`, and the message in the SNS delivery logs.
+2. Default credentials (claim 16): unset the three variables, set `AWS_PROFILE` (or run on a host with a role), call `AwsSnsClient::with_default_credentials("us-east-1").await` and repeat the send. Expected: the same result.
 
 ## Counts
 
-20 claims: 15 tested, 3 hand checks, 2 UNTESTED with a named reason (SNS send and SNS default credentials need a live AWS account).
+25 claims: 20 tested, 3 hand checks, 2 UNTESTED with a named reason (SNS send and SNS default credentials need a live AWS account).
 
 - lane: smsant
