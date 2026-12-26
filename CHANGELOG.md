@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The README shows the reply timestamp as the `time` crate serializes it.
+- The earlier README wording for the reply timestamp (`"timestamp": "2024-12-30T12:34:56Z"`) was incorrect; it now shows the nine-number array the `time` crate serializes.
 
 ## [0.6.0] - 2026-12-26 (allocated by pm-assist; BREAKING: pre-1.0 minor bump; sms-web-poem handler)
 
