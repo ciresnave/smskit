@@ -205,3 +205,14 @@ fn the_normalized_reply_carries_the_provider_timestamp_as_the_time_crate_seriali
         r.body
     );
 }
+
+#[test]
+fn the_readme_aws_sns_constructor_and_twilio_webhook_url_builder_compile_as_written() {
+    let _sns = AwsSnsClient::new("us-east-1", "AKIAEXAMPLE", "secret");
+    let twilio =
+        TwilioClient::new("AC1", "tok").with_webhook_url("https://example.test/webhooks/twilio");
+    assert_eq!(
+        twilio.webhook_url.as_deref(),
+        Some("https://example.test/webhooks/twilio")
+    );
+}
