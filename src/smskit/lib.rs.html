@@ -16,7 +16,7 @@
 <a href=#16 id=16 data-nosnippet>16</a>//!
 <a href=#17 id=17 data-nosnippet>17</a>//! ## Quick Start
 <a href=#18 id=18 data-nosnippet>18</a>//!
-<a href=#19 id=19 data-nosnippet>19</a>//! ```rust,ignore
+<a href=#19 id=19 data-nosnippet>19</a>//! ```no_run
 <a href=#20 id=20 data-nosnippet>20</a>//! use smskit::prelude::*;
 <a href=#21 id=21 data-nosnippet>21</a>//! use sms_plivo::PlivoClient;
 <a href=#22 id=22 data-nosnippet>22</a>//!
@@ -42,74 +42,88 @@
 <a href=#42 id=42 data-nosnippet>42</a>//!
 <a href=#43 id=43 data-nosnippet>43</a>//! Route sends to named providers — callers don't need provider crate imports:
 <a href=#44 id=44 data-nosnippet>44</a>//!
-<a href=#45 id=45 data-nosnippet>45</a>//! ```rust,ignore
+<a href=#45 id=45 data-nosnippet>45</a>//! ```no_run
 <a href=#46 id=46 data-nosnippet>46</a>//! use smskit::prelude::*;
-<a href=#47 id=47 data-nosnippet>47</a>//!
-<a href=#48 id=48 data-nosnippet>48</a>//! let router = SmsRouter::new()
-<a href=#49 id=49 data-nosnippet>49</a>//!     .with("plivo", plivo_client)
-<a href=#50 id=50 data-nosnippet>50</a>//!     .with("twilio", twilio_client)
-<a href=#51 id=51 data-nosnippet>51</a>//!     .default_provider("plivo");
-<a href=#52 id=52 data-nosnippet>52</a>//!
-<a href=#53 id=53 data-nosnippet>53</a>//! // Explicit dispatch:
-<a href=#54 id=54 data-nosnippet>54</a>//! router.send_via("twilio", request).await?;
-<a href=#55 id=55 data-nosnippet>55</a>//! // Or use the default:
-<a href=#56 id=56 data-nosnippet>56</a>//! router.send(request).await?;
-<a href=#57 id=57 data-nosnippet>57</a>//! ```
-<a href=#58 id=58 data-nosnippet>58</a>//!
-<a href=#59 id=59 data-nosnippet>59</a>//! ## Fallback Chaining
-<a href=#60 id=60 data-nosnippet>60</a>//!
-<a href=#61 id=61 data-nosnippet>61</a>//! Try providers in order — returns the first success:
-<a href=#62 id=62 data-nosnippet>62</a>//!
-<a href=#63 id=63 data-nosnippet>63</a>//! ```rust,ignore
-<a href=#64 id=64 data-nosnippet>64</a>//! use smskit::prelude::*;
-<a href=#65 id=65 data-nosnippet>65</a>//! use std::sync::Arc;
+<a href=#47 id=47 data-nosnippet>47</a>//! # async fn demo(
+<a href=#48 id=48 data-nosnippet>48</a>//! #     plivo_client: impl SmsClient + 'static,
+<a href=#49 id=49 data-nosnippet>49</a>//! #     twilio_client: impl SmsClient + 'static,
+<a href=#50 id=50 data-nosnippet>50</a>//! #     request: SendRequest&lt;'_&gt;,
+<a href=#51 id=51 data-nosnippet>51</a>//! # ) -&gt; Result&lt;(), SmsError&gt; {
+<a href=#52 id=52 data-nosnippet>52</a>//! let router = SmsRouter::new()
+<a href=#53 id=53 data-nosnippet>53</a>//!     .with("plivo", plivo_client)
+<a href=#54 id=54 data-nosnippet>54</a>//!     .with("twilio", twilio_client)
+<a href=#55 id=55 data-nosnippet>55</a>//!     .default_provider("plivo");
+<a href=#56 id=56 data-nosnippet>56</a>//!
+<a href=#57 id=57 data-nosnippet>57</a>//! // Explicit dispatch:
+<a href=#58 id=58 data-nosnippet>58</a>//! router.send_via("twilio", request.clone()).await?;
+<a href=#59 id=59 data-nosnippet>59</a>//! // Or use the default:
+<a href=#60 id=60 data-nosnippet>60</a>//! router.send(request).await?;
+<a href=#61 id=61 data-nosnippet>61</a>//! # Ok(())
+<a href=#62 id=62 data-nosnippet>62</a>//! # }
+<a href=#63 id=63 data-nosnippet>63</a>//! ```
+<a href=#64 id=64 data-nosnippet>64</a>//!
+<a href=#65 id=65 data-nosnippet>65</a>//! ## Fallback Chaining
 <a href=#66 id=66 data-nosnippet>66</a>//!
-<a href=#67 id=67 data-nosnippet>67</a>//! let client = FallbackClient::new(vec![
-<a href=#68 id=68 data-nosnippet>68</a>//!     Arc::new(primary_client),
-<a href=#69 id=69 data-nosnippet>69</a>//!     Arc::new(backup_client),
-<a href=#70 id=70 data-nosnippet>70</a>//! ]);
-<a href=#71 id=71 data-nosnippet>71</a>//! let response = client.send(request).await?;
-<a href=#72 id=72 data-nosnippet>72</a>//! ```
-<a href=#73 id=73 data-nosnippet>73</a>//!
-<a href=#74 id=74 data-nosnippet>74</a>//! ## Owned Requests for Async Contexts
-<a href=#75 id=75 data-nosnippet>75</a>//!
-<a href=#76 id=76 data-nosnippet>76</a>//! [`OwnedSendRequest`](sms_core::OwnedSendRequest) avoids lifetime friction
-<a href=#77 id=77 data-nosnippet>77</a>//! when holding requests across `.await` points:
-<a href=#78 id=78 data-nosnippet>78</a>//!
-<a href=#79 id=79 data-nosnippet>79</a>//! ```rust,ignore
-<a href=#80 id=80 data-nosnippet>80</a>//! let req = OwnedSendRequest::new("+1234567890", "+0987654321", "Hello!");
-<a href=#81 id=81 data-nosnippet>81</a>//! let response = client.send(req.as_ref()).await?;
-<a href=#82 id=82 data-nosnippet>82</a>//! ```
-<a href=#83 id=83 data-nosnippet>83</a>//!
-<a href=#84 id=84 data-nosnippet>84</a>//! ## Configuration
-<a href=#85 id=85 data-nosnippet>85</a>//!
-<a href=#86 id=86 data-nosnippet>86</a>//! Layered configuration from TOML files and `SMSKIT_`-prefixed environment variables:
+<a href=#67 id=67 data-nosnippet>67</a>//! Try providers in order — returns the first success:
+<a href=#68 id=68 data-nosnippet>68</a>//!
+<a href=#69 id=69 data-nosnippet>69</a>//! ```no_run
+<a href=#70 id=70 data-nosnippet>70</a>//! use smskit::prelude::*;
+<a href=#71 id=71 data-nosnippet>71</a>//! use std::sync::Arc;
+<a href=#72 id=72 data-nosnippet>72</a>//! # async fn demo(
+<a href=#73 id=73 data-nosnippet>73</a>//! #     primary_client: Arc&lt;dyn SmsClient&gt;,
+<a href=#74 id=74 data-nosnippet>74</a>//! #     backup_client: Arc&lt;dyn SmsClient&gt;,
+<a href=#75 id=75 data-nosnippet>75</a>//! #     request: SendRequest&lt;'_&gt;,
+<a href=#76 id=76 data-nosnippet>76</a>//! # ) -&gt; Result&lt;(), SmsError&gt; {
+<a href=#77 id=77 data-nosnippet>77</a>//! let client = FallbackClient::new(vec![primary_client, backup_client]);
+<a href=#78 id=78 data-nosnippet>78</a>//! let response = client.send(request).await?;
+<a href=#79 id=79 data-nosnippet>79</a>//! # Ok(())
+<a href=#80 id=80 data-nosnippet>80</a>//! # }
+<a href=#81 id=81 data-nosnippet>81</a>//! ```
+<a href=#82 id=82 data-nosnippet>82</a>//!
+<a href=#83 id=83 data-nosnippet>83</a>//! ## Owned Requests for Async Contexts
+<a href=#84 id=84 data-nosnippet>84</a>//!
+<a href=#85 id=85 data-nosnippet>85</a>//! [`OwnedSendRequest`](sms_core::OwnedSendRequest) avoids lifetime friction
+<a href=#86 id=86 data-nosnippet>86</a>//! when holding requests across `.await` points:
 <a href=#87 id=87 data-nosnippet>87</a>//!
-<a href=#88 id=88 data-nosnippet>88</a>//! ```rust,ignore
-<a href=#89 id=89 data-nosnippet>89</a>//! use smskit::config::AppConfig;
-<a href=#90 id=90 data-nosnippet>90</a>//!
-<a href=#91 id=91 data-nosnippet>91</a>//! let config = AppConfig::load()?;
-<a href=#92 id=92 data-nosnippet>92</a>//! ```
-<a href=#93 id=93 data-nosnippet>93</a>
-<a href=#94 id=94 data-nosnippet>94</a></span><span class="kw">pub mod </span>config;
-<a href=#95 id=95 data-nosnippet>95</a><span class="kw">pub mod </span>rate_limiter;
-<a href=#96 id=96 data-nosnippet>96</a>
-<a href=#97 id=97 data-nosnippet>97</a><span class="kw">pub use </span>config::<span class="kw-2">*</span>;
-<a href=#98 id=98 data-nosnippet>98</a>
-<a href=#99 id=99 data-nosnippet>99</a><span class="doccomment">/// Common imports for SMS Kit usage.
-<a href=#100 id=100 data-nosnippet>100</a>///
-<a href=#101 id=101 data-nosnippet>101</a>/// Pulls in everything from `sms_core` (traits, request/response types, errors)
-<a href=#102 id=102 data-nosnippet>102</a>/// plus the configuration and rate-limiting types from this crate.
-<a href=#103 id=103 data-nosnippet>103</a></span><span class="kw">pub mod </span>prelude {
-<a href=#104 id=104 data-nosnippet>104</a>    <span class="kw">pub use </span><span class="kw">crate</span>::config::{
-<a href=#105 id=105 data-nosnippet>105</a>        AppConfig, LoggingConfig, ProvidersConfig, SecurityConfig, ServerConfig,
-<a href=#106 id=106 data-nosnippet>106</a>    };
-<a href=#107 id=107 data-nosnippet>107</a>    <span class="kw">pub use </span><span class="kw">crate</span>::rate_limiter::{
-<a href=#108 id=108 data-nosnippet>108</a>        DefaultKeyGenerator, KeyGenerator, RateLimitMiddleware, RateLimitResult, RateLimiter,
-<a href=#109 id=109 data-nosnippet>109</a>    };
-<a href=#110 id=110 data-nosnippet>110</a>    <span class="comment">// Re-export everything from sms-core, which now includes:
-<a href=#111 id=111 data-nosnippet>111</a>    //   SmsClient, SendRequest, OwnedSendRequest, SendResponse,
-<a href=#112 id=112 data-nosnippet>112</a>    //   SmsRouter, FallbackClient, InboundWebhook, InboundRegistry, etc.
-<a href=#113 id=113 data-nosnippet>113</a>    </span><span class="kw">pub use </span>sms_core::<span class="kw-2">*</span>;
-<a href=#114 id=114 data-nosnippet>114</a>}
+<a href=#88 id=88 data-nosnippet>88</a>//! ```no_run
+<a href=#89 id=89 data-nosnippet>89</a>//! use smskit::prelude::*;
+<a href=#90 id=90 data-nosnippet>90</a>//! # async fn demo(client: impl SmsClient) -&gt; Result&lt;(), SmsError&gt; {
+<a href=#91 id=91 data-nosnippet>91</a>//! let req = OwnedSendRequest::new("+1234567890", "+0987654321", "Hello!");
+<a href=#92 id=92 data-nosnippet>92</a>//! let response = client.send(req.as_ref()).await?;
+<a href=#93 id=93 data-nosnippet>93</a>//! # Ok(())
+<a href=#94 id=94 data-nosnippet>94</a>//! # }
+<a href=#95 id=95 data-nosnippet>95</a>//! ```
+<a href=#96 id=96 data-nosnippet>96</a>//!
+<a href=#97 id=97 data-nosnippet>97</a>//! ## Configuration
+<a href=#98 id=98 data-nosnippet>98</a>//!
+<a href=#99 id=99 data-nosnippet>99</a>//! Layered configuration from TOML files and `SMSKIT_`-prefixed environment variables:
+<a href=#100 id=100 data-nosnippet>100</a>//!
+<a href=#101 id=101 data-nosnippet>101</a>//! ```no_run
+<a href=#102 id=102 data-nosnippet>102</a>//! use smskit::config::AppConfig;
+<a href=#103 id=103 data-nosnippet>103</a>//!
+<a href=#104 id=104 data-nosnippet>104</a>//! let config = AppConfig::load()?;
+<a href=#105 id=105 data-nosnippet>105</a>//! # Ok::&lt;(), config::ConfigError&gt;(())
+<a href=#106 id=106 data-nosnippet>106</a>//! ```
+<a href=#107 id=107 data-nosnippet>107</a>
+<a href=#108 id=108 data-nosnippet>108</a></span><span class="kw">pub mod </span>config;
+<a href=#109 id=109 data-nosnippet>109</a><span class="kw">pub mod </span>rate_limiter;
+<a href=#110 id=110 data-nosnippet>110</a>
+<a href=#111 id=111 data-nosnippet>111</a><span class="kw">pub use </span>config::<span class="kw-2">*</span>;
+<a href=#112 id=112 data-nosnippet>112</a>
+<a href=#113 id=113 data-nosnippet>113</a><span class="doccomment">/// Common imports for SMS Kit usage.
+<a href=#114 id=114 data-nosnippet>114</a>///
+<a href=#115 id=115 data-nosnippet>115</a>/// Pulls in everything from `sms_core` (traits, request/response types, errors)
+<a href=#116 id=116 data-nosnippet>116</a>/// plus the configuration and rate-limiting types from this crate.
+<a href=#117 id=117 data-nosnippet>117</a></span><span class="kw">pub mod </span>prelude {
+<a href=#118 id=118 data-nosnippet>118</a>    <span class="kw">pub use </span><span class="kw">crate</span>::config::{
+<a href=#119 id=119 data-nosnippet>119</a>        AppConfig, LoggingConfig, ProvidersConfig, SecurityConfig, ServerConfig,
+<a href=#120 id=120 data-nosnippet>120</a>    };
+<a href=#121 id=121 data-nosnippet>121</a>    <span class="kw">pub use </span><span class="kw">crate</span>::rate_limiter::{
+<a href=#122 id=122 data-nosnippet>122</a>        DefaultKeyGenerator, KeyGenerator, RateLimitMiddleware, RateLimitResult, RateLimiter,
+<a href=#123 id=123 data-nosnippet>123</a>    };
+<a href=#124 id=124 data-nosnippet>124</a>    <span class="comment">// Re-export everything from sms-core, which now includes:
+<a href=#125 id=125 data-nosnippet>125</a>    //   SmsClient, SendRequest, OwnedSendRequest, SendResponse,
+<a href=#126 id=126 data-nosnippet>126</a>    //   SmsRouter, FallbackClient, InboundWebhook, InboundRegistry, etc.
+<a href=#127 id=127 data-nosnippet>127</a>    </span><span class="kw">pub use </span>sms_core::<span class="kw-2">*</span>;
+<a href=#128 id=128 data-nosnippet>128</a>}
 </code></pre></div></section></main></body></html>
