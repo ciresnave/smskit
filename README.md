@@ -74,7 +74,7 @@ let response = client.send(SendRequest {
 println!("Message sent with ID: {}", response.id);
 ```
 
-### Unified Dispatch (no provider imports needed)
+### Unified Dispatch (one router for every provider)
 
 ```rust
 use sms_core::{SmsRouter, SendRequest, SmsClient};
@@ -205,6 +205,8 @@ axum::serve(listener, app).await?;
 | **Your Framework** | DIY | Use `sms-web-generic`! |
 
 ## Running Examples
+
+Run these from the repository root (`git clone https://github.com/ciresnave/smskit`).
 
 ```bash
 # Generic integration (works everywhere)
