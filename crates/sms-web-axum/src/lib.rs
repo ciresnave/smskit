@@ -51,7 +51,7 @@ impl ResponseConverter for AxumResponseConverter {
     }
 }
 
-/// Unified handler: POST /webhooks/:provider
+/// Unified handler: POST /webhooks/{provider}
 pub async fn unified_webhook(
     State(state): State<AppState>,
     Path(provider): Path<String>,
