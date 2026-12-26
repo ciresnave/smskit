@@ -11,50 +11,67 @@
 //!
 //! ## Sending a message
 //!
-//! ```rust,ignore
-//! use sms_core::{SendRequest, SmsClient};
-//!
+//! ```no_run
+//! use sms_core::{SendRequest, SmsClient, SmsError};
+//! # async fn demo(client: impl SmsClient) -> Result<(), SmsError> {
 //! // Any SMS provider implements SmsClient
 //! let response = client.send(SendRequest {
 //!     to: "+1234567890",
 //!     from: "+0987654321",
-//!     text: "Hello world!"
+//!     text: "Hello world!",
 //! }).await?;
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! ## Owned requests for async contexts
 //!
 //! When you need to hold a request across `.await` points, use [`OwnedSendRequest`]:
 //!
-//! ```rust,ignore
-//! use sms_core::OwnedSendRequest;
-//!
+//! ```no_run
+//! use sms_core::{OwnedSendRequest, SmsClient, SmsError};
+//! # async fn demo(client: impl SmsClient) -> Result<(), SmsError> {
 //! let req = OwnedSendRequest::new("+1234567890", "+0987654321", "Hello!");
 //! // Can be moved across .await boundaries freely
 //! let response = client.send(req.as_ref()).await?;
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! ## Routing to named providers
 //!
-//! ```rust,ignore
-//! use sms_core::SmsRouter;
-//!
+//! ```no_run
+//! use sms_core::{SendRequest, SmsClient, SmsError, SmsRouter};
+//! # async fn demo(
+//! #     plivo_client: impl SmsClient + 'static,
+//! #     sns_client: impl SmsClient + 'static,
+//! #     req: SendRequest<'_>,
+//! # ) -> Result<(), SmsError> {
 //! let router = SmsRouter::new()
 //!     .with("plivo", plivo_client)
 //!     .with("aws-sns", sns_client);
 //!
 //! // Dispatch by name — callers don't need provider crate imports
-//! let response = router.send_via("plivo", SendRequest { .. }).await?;
+//! let response = router.send_via("plivo", req).await?;
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! ## Fallback chaining
 //!
-//! ```rust,ignore
-//! use sms_core::FallbackClient;
-//!
+//! ```no_run
+//! use sms_core::{FallbackClient, SendRequest, SmsClient, SmsError};
+//! use std::sync::Arc;
+//! # async fn demo(
+//! #     primary_client: Arc<dyn SmsClient>,
+//! #     backup_client: Arc<dyn SmsClient>,
+//! #     req: SendRequest<'_>,
+//! # ) -> Result<(), SmsError> {
 //! let client = FallbackClient::new(vec![primary_client, backup_client]);
 //! // Tries each provider in order; returns first success
-//! let response = client.send(SendRequest { .. }).await?;
+//! let response = client.send(req).await?;
+//! # Ok(())
+//! # }
 //! ```
 
 use async_trait::async_trait;
@@ -329,7 +346,7 @@ impl WebhookResponse {
 ///
 /// # Example
 ///
-/// ```rust,ignore
+/// ```no_run
 /// use sms_core::{SmsClient, SendRequest};
 ///
 /// async fn send_otp(client: &dyn SmsClient) -> Result<String, sms_core::SmsError> {
@@ -403,18 +420,25 @@ pub trait InboundWebhook: Send + Sync {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use sms_core::InboundRegistry;
+/// ```no_run
+/// use sms_core::{Headers, InboundRegistry, InboundWebhook, SmsError};
 /// use std::sync::Arc;
-///
+/// # fn demo(
+/// #     plivo_client: Arc<dyn InboundWebhook>,
+/// #     sns_client: Arc<dyn InboundWebhook>,
+/// #     headers: Headers,
+/// #     body: Vec<u8>,
+/// # ) -> Result<(), SmsError> {
 /// let registry = InboundRegistry::new()
-///     .with(Arc::new(plivo_client))
-///     .with(Arc::new(sns_client));
+///     .with(plivo_client)
+///     .with(sns_client);
 ///
 /// // Later, in a request handler:
 /// if let Some(hook) = registry.get("plivo") {
 ///     let msg = hook.parse_inbound(&headers, &body)?;
 /// }
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Default, Clone)]
 pub struct InboundRegistry {
@@ -461,19 +485,25 @@ impl InboundRegistry {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use sms_core::{SmsRouter, SendRequest};
-///
+/// ```no_run
+/// use sms_core::{SendRequest, SmsClient, SmsError, SmsRouter};
+/// # async fn demo(
+/// #     plivo_client: impl SmsClient + 'static,
+/// #     sns_client: impl SmsClient + 'static,
+/// #     req: SendRequest<'_>,
+/// # ) -> Result<(), SmsError> {
 /// let router = SmsRouter::new()
 ///     .with("plivo", plivo_client)
 ///     .with("aws-sns", sns_client)
 ///     .default_provider("plivo");
 ///
 /// // Explicit dispatch:
-/// router.send_via("aws-sns", SendRequest { .. }).await?;
+/// router.send_via("aws-sns", req.clone()).await?;
 ///
 /// // Or use the SmsClient impl (goes to the default):
-/// router.send(SendRequest { .. }).await?;
+/// router.send(req).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Clone)]
 pub struct SmsRouter {
@@ -586,16 +616,20 @@ impl SmsClient for SmsRouter {
 ///
 /// # Example
 ///
-/// ```rust,ignore
-/// use sms_core::FallbackClient;
-///
-/// let client = FallbackClient::new(vec![
-///     Arc::new(primary_client),
-///     Arc::new(backup_client),
-/// ]);
+/// ```no_run
+/// use sms_core::{FallbackClient, SendRequest, SmsClient, SmsError};
+/// use std::sync::Arc;
+/// # async fn demo(
+/// #     primary_client: Arc<dyn SmsClient>,
+/// #     backup_client: Arc<dyn SmsClient>,
+/// #     req: SendRequest<'_>,
+/// # ) -> Result<(), SmsError> {
+/// let client = FallbackClient::new(vec![primary_client, backup_client]);
 ///
 /// // Tries primary first; on failure, tries backup.
-/// let response = client.send(SendRequest { .. }).await?;
+/// let response = client.send(req).await?;
+/// # Ok(())
+/// # }
 /// ```
 pub struct FallbackClient {
     providers: Vec<Arc<dyn SmsClient>>,

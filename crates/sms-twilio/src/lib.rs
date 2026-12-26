@@ -5,23 +5,29 @@
 //!
 //! ## Sending messages
 //!
-//! ```rust,ignore
+//! ```no_run
 //! use sms_core::{SendRequest, SmsClient};
 //! use sms_twilio::TwilioClient;
-//!
+//! # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
 //! let client = TwilioClient::new("ACXXXXXXXX", "your_auth_token");
 //! let response = client.send(SendRequest {
 //!     to: "+14155551234",
 //!     from: "+10005551234",
 //!     text: "Hello from Twilio!",
 //! }).await?;
-//! println!("Message SID: {}", response.id);
+//! println!("Message ID: {}", response.id);
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! ## Creating from environment variables
 //!
-//! ```rust,ignore
+//! ```no_run
+//! use sms_twilio::TwilioClient;
+//! # fn demo() -> Result<(), sms_core::SmsError> {
 //! let client = TwilioClient::from_env()?;
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! Reads `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` from the environment.

@@ -68,17 +68,124 @@ pub fn configure_routes(cfg: &mut web::ServiceConfig) {
 mod tests {
     use super::*;
     use actix_web::{App, test};
+    use sms_core::{InboundMessage, InboundWebhook, SmsError};
+    use std::sync::Arc;
+
+    /// Accepts any body and echoes it as the message text.
+    struct Echo;
+
+    impl InboundWebhook for Echo {
+        fn provider(&self) -> &'static str {
+            "echo"
+        }
+
+        fn parse_inbound(&self, _h: &Headers, body: &[u8]) -> Result<InboundMessage, SmsError> {
+            Ok(InboundMessage {
+                id: Some("echo-id".into()),
+                from: "+1111".into(),
+                to: "+2222".into(),
+                text: String::from_utf8_lossy(body).into_owned(),
+                timestamp: None,
+                provider: "echo",
+                raw: serde_json::json!({}),
+            })
+        }
+    }
+
+    /// Verification passes only when the request carries `x-token: ok`.
+    struct NeedsToken;
+
+    impl InboundWebhook for NeedsToken {
+        fn provider(&self) -> &'static str {
+            "needs-token"
+        }
+
+        fn parse_inbound(&self, _h: &Headers, _b: &[u8]) -> Result<InboundMessage, SmsError> {
+            Err(SmsError::Invalid("cannot parse this".into()))
+        }
+
+        fn verify(&self, headers: &Headers, _b: &[u8]) -> Result<(), SmsError> {
+            if headers.iter().any(|(k, v)| k == "x-token" && v == "ok") {
+                Ok(())
+            } else {
+                Err(SmsError::Auth("missing token".into()))
+            }
+        }
+    }
+
+    fn app_data() -> web::Data<AppData> {
+        let registry = InboundRegistry::new()
+            .with(Arc::new(Echo))
+            .with(Arc::new(NeedsToken));
+        web::Data::new(AppData { registry })
+    }
 
     #[actix_web::test]
-    async fn webhook_route_compiles() {
-        let registry = InboundRegistry::new();
-        let app_data = AppData { registry };
+    async fn known_provider_returns_200_with_normalized_message() {
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
+        let req = test::TestRequest::post()
+            .uri("/webhooks/echo")
+            .set_payload("hello")
+            .to_request();
+        let resp = test::call_service(&app, req).await;
+        assert_eq!(resp.status().as_u16(), 200);
+        assert_eq!(
+            resp.headers().get("content-type").unwrap(),
+            "application/json"
+        );
+        let body = String::from_utf8(test::read_body(resp).await.to_vec()).unwrap();
+        assert!(body.contains("echo-id"), "{body}");
+        assert!(body.contains("hello"), "{body}");
+    }
 
-        let _app = test::init_service(
-            App::new()
-                .app_data(web::Data::new(app_data))
-                .configure(configure_routes),
-        )
-        .await;
+    #[actix_web::test]
+    async fn unknown_provider_returns_404() {
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
+        let req = test::TestRequest::post()
+            .uri("/webhooks/nope")
+            .set_payload("x")
+            .to_request();
+        let resp = test::call_service(&app, req).await;
+        assert_eq!(resp.status().as_u16(), 404);
+        // A missing route is also 404; the body proves the handler ran.
+        let body = String::from_utf8(test::read_body(resp).await.to_vec()).unwrap();
+        assert!(body.contains("unknown provider"), "{body}");
+    }
+
+    #[actix_web::test]
+    async fn failed_verification_returns_401() {
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
+        let req = test::TestRequest::post()
+            .uri("/webhooks/needs-token")
+            .set_payload("x")
+            .to_request();
+        let resp = test::call_service(&app, req).await;
+        assert_eq!(resp.status().as_u16(), 401);
+    }
+
+    #[actix_web::test]
+    async fn request_headers_reach_the_provider() {
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
+        let req = test::TestRequest::post()
+            .uri("/webhooks/needs-token")
+            .insert_header(("x-token", "ok"))
+            .set_payload("x")
+            .to_request();
+        // Verification now passes, so the provider's parse error (400) is reached.
+        let resp = test::call_service(&app, req).await;
+        assert_eq!(resp.status().as_u16(), 400);
+    }
+
+    #[actix_web::test]
+    async fn get_is_not_routed() {
+        let app =
+            test::init_service(App::new().app_data(app_data()).configure(configure_routes)).await;
+        let req = test::TestRequest::get().uri("/webhooks/echo").to_request();
+        let resp = test::call_service(&app, req).await;
+        assert_eq!(resp.status().as_u16(), 405);
     }
 }

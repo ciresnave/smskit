@@ -147,8 +147,15 @@ impl RateLimiter {
     /// Run a background loop that periodically cleans up idle buckets.
     ///
     /// Spawn this as a background task:
-    /// ```rust,ignore
-    /// tokio::spawn(limiter.cleanup_old_buckets());
+    /// ```no_run
+    /// use smskit::rate_limiter::{RateLimitConfig, RateLimiter};
+    /// use std::sync::Arc;
+    ///
+    /// # async fn demo() {
+    /// let limiter = Arc::new(RateLimiter::new(RateLimitConfig::default()));
+    /// let background = limiter.clone();
+    /// tokio::spawn(async move { background.cleanup_old_buckets().await });
+    /// # }
     /// ```
     pub async fn cleanup_old_buckets(&self) {
         let cleanup_interval = Duration::from_secs(300); // 5 minutes

@@ -16,7 +16,7 @@
 //!
 //! ## Quick Start
 //!
-//! ```rust,ignore
+//! ```no_run
 //! use smskit::prelude::*;
 //! use sms_plivo::PlivoClient;
 //!
@@ -42,33 +42,42 @@
 //!
 //! Route sends to named providers — callers don't need provider crate imports:
 //!
-//! ```rust,ignore
+//! ```no_run
 //! use smskit::prelude::*;
-//!
+//! # async fn demo(
+//! #     plivo_client: impl SmsClient + 'static,
+//! #     twilio_client: impl SmsClient + 'static,
+//! #     request: SendRequest<'_>,
+//! # ) -> Result<(), SmsError> {
 //! let router = SmsRouter::new()
 //!     .with("plivo", plivo_client)
 //!     .with("twilio", twilio_client)
 //!     .default_provider("plivo");
 //!
 //! // Explicit dispatch:
-//! router.send_via("twilio", request).await?;
+//! router.send_via("twilio", request.clone()).await?;
 //! // Or use the default:
 //! router.send(request).await?;
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! ## Fallback Chaining
 //!
 //! Try providers in order — returns the first success:
 //!
-//! ```rust,ignore
+//! ```no_run
 //! use smskit::prelude::*;
 //! use std::sync::Arc;
-//!
-//! let client = FallbackClient::new(vec![
-//!     Arc::new(primary_client),
-//!     Arc::new(backup_client),
-//! ]);
+//! # async fn demo(
+//! #     primary_client: Arc<dyn SmsClient>,
+//! #     backup_client: Arc<dyn SmsClient>,
+//! #     request: SendRequest<'_>,
+//! # ) -> Result<(), SmsError> {
+//! let client = FallbackClient::new(vec![primary_client, backup_client]);
 //! let response = client.send(request).await?;
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! ## Owned Requests for Async Contexts
@@ -76,19 +85,24 @@
 //! [`OwnedSendRequest`](sms_core::OwnedSendRequest) avoids lifetime friction
 //! when holding requests across `.await` points:
 //!
-//! ```rust,ignore
+//! ```no_run
+//! use smskit::prelude::*;
+//! # async fn demo(client: impl SmsClient) -> Result<(), SmsError> {
 //! let req = OwnedSendRequest::new("+1234567890", "+0987654321", "Hello!");
 //! let response = client.send(req.as_ref()).await?;
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! ## Configuration
 //!
 //! Layered configuration from TOML files and `SMSKIT_`-prefixed environment variables:
 //!
-//! ```rust,ignore
+//! ```no_run
 //! use smskit::config::AppConfig;
 //!
 //! let config = AppConfig::load()?;
+//! # Ok::<(), config::ConfigError>(())
 //! ```
 
 pub mod config;

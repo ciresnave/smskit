@@ -4,22 +4,29 @@
 //!
 //! ## Sending messages
 //!
-//! ```rust,ignore
+//! ```no_run
 //! use sms_core::{SendRequest, SmsClient};
 //! use sms_aws_sns::AwsSnsClient;
-//!
+//! # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
 //! let client = AwsSnsClient::new("us-east-1", "access_key", "secret_key");
 //! let response = client.send(SendRequest {
 //!     to: "+14155551234",
 //!     from: "+10005551234",
 //!     text: "Hello from AWS SNS!",
 //! }).await?;
+//! println!("Message ID: {}", response.id);
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! ## Creating from environment variables
 //!
-//! ```rust,ignore
+//! ```no_run
+//! use sms_aws_sns::AwsSnsClient;
+//! # fn demo() -> Result<(), sms_core::SmsError> {
 //! let client = AwsSnsClient::from_env()?;
+//! # Ok(())
+//! # }
 //! ```
 //!
 //! Reads `AWS_REGION` (or `AWS_DEFAULT_REGION`), `AWS_ACCESS_KEY_ID`, and
