@@ -135,7 +135,7 @@ let aws = AwsSnsClient::from_env()?;
 
 ### Receiving SMS (Webhooks)
 
-All frameworks receive the same normalized `InboundMessage`:
+All frameworks receive the same normalized `InboundMessage` (defined in `sms-core`):
 
 ```json
 {
@@ -157,7 +157,7 @@ All frameworks receive the same normalized `InboundMessage`:
 - POST `http://yourserver.com/webhooks/twilio`
 - POST `http://yourserver.com/webhooks/aws-sns`
 
-To receive Twilio webhooks, build the client with `TwilioClient::new(sid, token).with_webhook_url("<the public URL Twilio calls>")`, or turn verification off with `.without_signature_verification()`. Without either, `verify` returns an error.
+To receive Twilio webhooks, build the client with `TwilioClient::new(sid, token).with_webhook_url("<the public URL Twilio calls>")`, or turn verification off with `.without_signature_verification()`. Without either, verifying a Twilio webhook returns an error.
 
 The URLs exist once you mount a web adapter. With Axum (`sms-web-axum = "0.6"`, `axum = "0.8"` and tokio's `net` feature in `[dependencies]`), as in `examples/unified_webhook.rs`:
 
@@ -227,7 +227,7 @@ Copy `config/default.toml` and adjust for your environment. Configuration loads 
 4. `config/local.toml` (gitignored)
 5. `SMSKIT__` prefixed environment variables (a double underscore follows the prefix and separates nested keys, e.g. `SMSKIT__SERVER__PORT`)
 
-These files and variables are read by `smskit::config::AppConfig::load()`; the bundled examples do not call it.
+These files and variables are read by `smskit::config::AppConfig::load()` (in the `smskit` crate, not listed in the dependencies above); the bundled examples do not call it.
 
 ## License
 
