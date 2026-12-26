@@ -185,3 +185,23 @@ fn each_real_provider_answers_200_through_the_processor_for_its_own_payload() {
     assert_eq!(r.status.as_u16(), 200, "{}", r.body);
     assert!(r.body.contains("\"provider\":\"aws-sns\""), "{}", r.body);
 }
+
+#[test]
+fn the_normalized_reply_carries_the_provider_timestamp_as_the_time_crate_serializes_it() {
+    // README shows `"timestamp": [2024, 365, 12, 34, 56, 0, 0, 0, 0]` in the normalized reply:
+    // year, ordinal day, hour, minute, second, nanosecond, offset hours, minutes, seconds.
+    let registry = InboundRegistry::new().with(Arc::new(PlivoClient::new("id", "token")));
+    let processor = WebhookProcessor::new(registry);
+    let form = b"From=%2B14155551234&To=%2B10005551234&Text=hi&Time=2024-12-30T12%3A34%3A56Z";
+
+    let r = processor.process_webhook("plivo", vec![], form);
+
+    assert_eq!(r.status.as_u16(), 200, "{}", r.body);
+    let json: serde_json::Value = serde_json::from_str(&r.body).unwrap();
+    assert_eq!(
+        json["timestamp"],
+        serde_json::json!([2024, 365, 12, 34, 56, 0, 0, 0, 0]),
+        "{}",
+        r.body
+    );
+}

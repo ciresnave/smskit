@@ -143,11 +143,13 @@ All frameworks receive the same normalized `InboundMessage`:
   "from": "+1234567890",
   "to": "+0987654321",
   "text": "Hello World",
-  "timestamp": "2024-12-30T12:34:56Z",
+  "timestamp": [2024, 365, 12, 34, 56, 0, 0, 0, 0],
   "provider": "plivo",
   "raw": { ... }
 }
 ```
+
+`timestamp` is the `time` crate's serde form of an `OffsetDateTime`: year, ordinal day, hour, minute, second, nanosecond, then the offset's hours, minutes and seconds (`null` when the provider sends none).
 
 **Webhook URLs:**
 
