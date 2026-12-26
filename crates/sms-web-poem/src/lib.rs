@@ -1,3 +1,5 @@
+//! Poem integration for smskit: mount [`unified_webhook`] at `/webhooks/:provider` with `post(...)` and give the route an [`AppState`] as data.
+
 use bytes::Bytes;
 use poem::{
     Request, Response, Result,

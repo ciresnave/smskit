@@ -1,3 +1,5 @@
+//! Actix-web integration for smskit: [`configure_routes`] registers `POST /webhooks/{provider}` and runs each request through the generic webhook processor.
+
 use actix_web::{HttpRequest, HttpResponse, Result, web};
 use bytes::Bytes;
 use sms_core::{Headers, InboundRegistry};

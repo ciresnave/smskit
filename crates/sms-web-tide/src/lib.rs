@@ -1,3 +1,5 @@
+//! Tide integration for smskit: [`configure_routes`] registers `POST /webhooks/:provider`.
+
 use sms_core::{Headers, InboundRegistry};
 use sms_web_generic::{HeaderConverter, ResponseConverter, WebhookProcessor};
 use tide::{Request, Response, Result, StatusCode};
