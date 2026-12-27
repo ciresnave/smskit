@@ -700,3 +700,8 @@ mod tests {
         assert!(!borrowed.from.starts_with('+'));
     }
 }
+
+/// Compiles and runs the code blocks of the crate README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
