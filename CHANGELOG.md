@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In 0.5.0 the README's Unified Dispatch, Fallback Chaining and Owned Requests snippets did not import `SmsClient`, so `send` did not resolve; that was incorrect; they now import it.
 - In 0.5.0 the README status line and dependency pins said 0.4; that was incorrect; they now say 0.6.
 - In 0.5.0 `examples/unified_webhook.rs` mounted the route `/webhooks/:provider`, which axum 0.8.9 rejects at startup; that was incorrect; it now mounts `/webhooks/{provider}`.
+- In 0.5.0 the README said Plivo, Twilio and AWS SNS could be switched between seamlessly without changing application code; that was incorrect for webhook verification, which only Twilio performs; it now says which providers verify.
 
 ## [0.6.1] - 2026-12-27 (allocated by pm-assist; claims census, tests and docs)
 

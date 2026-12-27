@@ -21,8 +21,9 @@ let body = br#"{"Type":"SubscriptionConfirmation","MessageId":"m1","TopicArn":"a
 let message = client.parse_inbound(&vec![], body).unwrap();
 assert_eq!(message.text, "Subscription confirmation required");
 assert_eq!(message.provider, "aws-sns");
+assert!(client.verify(&vec![], b"unsigned").is_ok());
 ```
 
-smskit does not verify SNS message signatures; verify them yourself before trusting a payload. See the [repository README](https://github.com/ciresnave/smskit) for sending and webhook examples.
+smskit does not verify SNS message signatures: `verify` accepts every request. verify them yourself before trusting a payload. See the [repository README](https://github.com/ciresnave/smskit) for sending and webhook examples.
 
 MIT OR Apache-2.0

@@ -22,8 +22,9 @@ let message = client.parse_inbound(&vec![], body).unwrap();
 assert_eq!(message.from, "+14155551234");
 assert_eq!(message.text, "hi");
 assert_eq!(message.provider, "plivo");
+assert!(client.verify(&vec![], b"unsigned").is_ok());
 ```
 
-smskit does not verify Plivo webhook signatures; verify them yourself before trusting a payload. See the [repository README](https://github.com/ciresnave/smskit) for sending and webhook examples.
+smskit does not verify Plivo webhook signatures: `verify` accepts every request. Verify them yourself before trusting a payload. See the [repository README](https://github.com/ciresnave/smskit) for sending and webhook examples.
 
 MIT OR Apache-2.0

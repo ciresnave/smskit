@@ -4,7 +4,7 @@
 
 ## Why smskit?
 
-Give your users the freedom to bring their own SMS provider while you code to a single, unified interface. Switch between Plivo, Twilio, AWS SNS seamlessly without changing your application code.
+Give your users the freedom to bring their own SMS provider while you code to a single, unified interface. Send through Plivo, Twilio or AWS SNS with the same calls, and switch between them without changing your application code. Webhook signature verification differs by provider; see the table under SMS Providers.
 
 Includes universal web framework support, a unified dispatch router, fallback chaining, `from_env()` constructors, and owned request types for async ergonomics.
 
@@ -159,6 +159,8 @@ All frameworks receive the same normalized `InboundMessage` (defined in `sms-cor
 
 To receive Twilio webhooks, build the client with `TwilioClient::new(sid, token).with_webhook_url("<the public URL Twilio calls>")` (`with_webhook_url` also works on a client from `from_env()`), or turn verification off with `.without_signature_verification()`. Without either, verifying a Twilio webhook returns an error.
 
+To try it, run `cargo run --example unified_webhook` from the repository root. It needs no environment variables, listens on `0.0.0.0:3000`, and registers only Plivo (with placeholder credentials), so `POST /webhooks/plivo` with a form body such as `From=%2B14155551234&To=%2B10005551234&Text=hi&MessageUUID=u1` returns the normalized message as JSON.
+
 The URLs exist once you mount a web adapter. With Axum (`sms-web-axum = "0.6"`, `axum = "0.8"` and tokio's `net` feature in `[dependencies]`), as in `examples/unified_webhook.rs`:
 
 ```rust
@@ -188,7 +190,7 @@ axum::serve(listener, app).await?;
 | **Twilio** | `sms-twilio` | Yes | Yes | HMAC-SHA1 | Yes |
 | **AWS SNS** | `sms-aws-sns` | Yes | Yes | -- | Yes |
 
-`--` means smskit does not verify the webhook signature for that provider; verify it yourself before trusting a payload.
+`--` means smskit does not verify the webhook signature for that provider; verify it yourself before trusting a payload. Only Twilio verifies: `sms-plivo` and `sms-aws-sns` accept every request, and each crate README shows that in a code block that runs as a doctest.
 
 ## Supported Frameworks
 
