@@ -155,7 +155,7 @@
 <a href=#155 id=155 data-nosnippet>155</a>            .add_source(File::with_name(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"config/{}"</span>, run_mode)).required(<span class="bool-val">false</span>))
 <a href=#156 id=156 data-nosnippet>156</a>            <span class="comment">// Add local configuration file (gitignored)
 <a href=#157 id=157 data-nosnippet>157</a>            </span>.add_source(File::with_name(<span class="string">"config/local"</span>).required(<span class="bool-val">false</span>))
-<a href=#158 id=158 data-nosnippet>158</a>            <span class="comment">// Add environment variables (prefixed with SMSKIT_)
+<a href=#158 id=158 data-nosnippet>158</a>            <span class="comment">// Add environment variables (prefixed with SMSKIT__, nested keys also use __)
 <a href=#159 id=159 data-nosnippet>159</a>            </span>.add_source(Environment::with_prefix(<span class="string">"SMSKIT"</span>).separator(<span class="string">"__"</span>))
 <a href=#160 id=160 data-nosnippet>160</a>            .build()<span class="question-mark">?</span>;
 <a href=#161 id=161 data-nosnippet>161</a>
