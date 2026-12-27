@@ -241,3 +241,8 @@ mod tests {
         assert_eq!(extract_provider_from_path(&uri), None);
     }
 }
+
+/// Compiles and runs the code blocks of the crate README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
