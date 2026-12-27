@@ -14,7 +14,7 @@ async fn main() {
     let state = AppState { registry };
 
     let app = Router::new()
-        .route("/webhooks/:provider", post(unified_webhook))
+        .route("/webhooks/{provider}", post(unified_webhook))
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();

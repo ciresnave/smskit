@@ -155,7 +155,7 @@ impl AppConfig {
             .add_source(File::with_name(&format!("config/{}", run_mode)).required(false))
             // Add local configuration file (gitignored)
             .add_source(File::with_name("config/local").required(false))
-            // Add environment variables (prefixed with SMSKIT_)
+            // Add environment variables (prefixed with SMSKIT__, nested keys also use __)
             .add_source(Environment::with_prefix("SMSKIT").separator("__"))
             .build()?;
 
