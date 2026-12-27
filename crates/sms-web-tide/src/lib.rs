@@ -181,3 +181,8 @@ mod tests {
         assert_eq!(status, StatusCode::BadRequest);
     }
 }
+
+/// Compiles and runs the code blocks of the crate README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
