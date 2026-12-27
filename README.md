@@ -74,7 +74,7 @@ let response = client.send(SendRequest {
 println!("Message sent with ID: {}", response.id);
 ```
 
-### Unified Dispatch (no provider imports needed)
+### Unified Dispatch (one router for every provider)
 
 ```rust
 use sms_core::{SmsRouter, SendRequest, SmsClient};
@@ -117,7 +117,7 @@ let req = OwnedSendRequest::new("+14155551234", "+10005551234", "Hello!");
 let response = client.send(req.as_ref()).await?;
 ```
 
-`TwilioClient::new(account_sid, auth_token)` takes explicit credentials the same way; see the `sms-aws-sns` crate docs for `AwsSnsClient::new`.
+`TwilioClient::new(account_sid, auth_token)` takes explicit credentials the same way; `AwsSnsClient::new(region, access_key_id, secret_access_key)` takes the AWS region and an IAM key pair.
 
 ### Environment-Based Construction
 
@@ -135,7 +135,7 @@ let aws = AwsSnsClient::from_env()?;
 
 ### Receiving SMS (Webhooks)
 
-All frameworks receive the same normalized `InboundMessage`:
+All frameworks receive the same normalized `InboundMessage` (defined in `sms-core`):
 
 ```json
 {
@@ -157,7 +157,7 @@ All frameworks receive the same normalized `InboundMessage`:
 - POST `http://yourserver.com/webhooks/twilio`
 - POST `http://yourserver.com/webhooks/aws-sns`
 
-To receive Twilio webhooks, build the client with `TwilioClient::new(sid, token).with_webhook_url("<the public URL Twilio calls>")`, or turn verification off with `.without_signature_verification()`. Without either, `verify` returns an error.
+To receive Twilio webhooks, build the client with `TwilioClient::new(sid, token).with_webhook_url("<the public URL Twilio calls>")` (`with_webhook_url` also works on a client from `from_env()`), or turn verification off with `.without_signature_verification()`. Without either, verifying a Twilio webhook returns an error.
 
 The URLs exist once you mount a web adapter. With Axum (`sms-web-axum = "0.6"`, `axum = "0.8"` and tokio's `net` feature in `[dependencies]`), as in `examples/unified_webhook.rs`:
 
@@ -206,6 +206,8 @@ axum::serve(listener, app).await?;
 
 ## Running Examples
 
+Run these from the repository root (`git clone https://github.com/ciresnave/smskit`).
+
 ```bash
 # Generic integration (works everywhere)
 cargo run --example generic_integration
@@ -219,7 +221,7 @@ cargo run --example hyper_server --features "hyper hyper-util"
 
 ## Configuration
 
-Copy `config/default.toml` and adjust for your environment. Configuration loads from:
+Copy `config/default.toml` from the repository and adjust for your environment. Configuration loads from:
 
 1. Built-in defaults
 2. `config/default.toml`
@@ -227,7 +229,7 @@ Copy `config/default.toml` and adjust for your environment. Configuration loads 
 4. `config/local.toml` (gitignored)
 5. `SMSKIT__` prefixed environment variables (a double underscore follows the prefix and separates nested keys, e.g. `SMSKIT__SERVER__PORT`)
 
-These files and variables are read by `smskit::config::AppConfig::load()`; the bundled examples do not call it.
+These files and variables are read by `smskit::config::AppConfig::load()` (in the `smskit` crate, not listed in the dependencies above); the bundled examples do not call it.
 
 ## License
 
