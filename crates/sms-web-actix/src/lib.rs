@@ -1,3 +1,5 @@
+//! Actix-web integration for smskit: [`configure_routes`] registers `POST /webhooks/{provider}` and runs each request through the generic webhook processor.
+
 use actix_web::{HttpRequest, HttpResponse, Result, web};
 use bytes::Bytes;
 use sms_core::{Headers, InboundRegistry};
@@ -189,3 +191,8 @@ mod tests {
         assert_eq!(resp.status().as_u16(), 405);
     }
 }
+
+/// Compiles and runs the code blocks of the crate README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;

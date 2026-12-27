@@ -51,7 +51,7 @@ impl ResponseConverter for AxumResponseConverter {
     }
 }
 
-/// Unified handler: POST /webhooks/:provider
+/// Unified handler: POST /webhooks/{provider}
 pub async fn unified_webhook(
     State(state): State<AppState>,
     Path(provider): Path<String>,
@@ -187,3 +187,8 @@ mod tests {
         assert_eq!(status, 405);
     }
 }
+
+/// Compiles and runs the code blocks of the crate README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;

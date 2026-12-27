@@ -480,3 +480,8 @@ mod tests {
         assert_eq!(j["dst"], "+14155551234");
     }
 }
+
+/// Compiles and runs the code blocks of the crate README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
