@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.2] - 2026-12-28 (allocated by pm-assist; docs and tests, not breaking)
+
+### Changed
+
+- In 0.5.0 the README named the environment variable prefix `SMSKIT_` (`SMSKIT_SERVER__PORT`); that was incorrect; it now says `SMSKIT__` (`SMSKIT__SERVER__PORT`).
+- In 0.5.0 the README ran the hyper example with `--features hyper`; that was incorrect; it now says `--features "hyper hyper-util"`.
+- In 0.5.0 the README's Unified Dispatch, Fallback Chaining and Owned Requests snippets did not import `SmsClient`, so `send` did not resolve; that was incorrect; they now import it.
+- In 0.5.0 the README status line and dependency pins said 0.4; that was incorrect; they now say 0.6.
+- In 0.5.0 `examples/unified_webhook.rs` mounted the route `/webhooks/:provider`, which axum 0.8.9 rejects at startup; that was incorrect; it now mounts `/webhooks/{provider}`.
+- In 0.5.0 the README said Plivo, Twilio and AWS SNS could be switched between seamlessly without changing application code; that was incorrect for webhook verification, which only Twilio performs; it now says which providers verify.
+
 ## [0.6.1] - 2026-12-27 (allocated by pm-assist; claims census, tests and docs)
 
 ### Changed

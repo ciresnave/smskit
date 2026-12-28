@@ -4,7 +4,7 @@
 
 ## Why smskit?
 
-Give your users the freedom to bring their own SMS provider while you code to a single, unified interface. Switch between Plivo, Twilio, AWS SNS seamlessly without changing your application code.
+Give your users the freedom to bring their own SMS provider while you code to a single, unified interface. Send through Plivo, Twilio or AWS SNS with the same calls, and switch between them without changing your application code. Webhook signature verification differs by provider; see the table under SMS Providers.
 
 Includes universal web framework support, a unified dispatch router, fallback chaining, `from_env()` constructors, and owned request types for async ergonomics.
 
@@ -74,7 +74,7 @@ let response = client.send(SendRequest {
 println!("Message sent with ID: {}", response.id);
 ```
 
-### Unified Dispatch (no provider imports needed)
+### Unified Dispatch (one router for every provider)
 
 ```rust
 use sms_core::{SmsRouter, SendRequest, SmsClient};
@@ -117,7 +117,7 @@ let req = OwnedSendRequest::new("+14155551234", "+10005551234", "Hello!");
 let response = client.send(req.as_ref()).await?;
 ```
 
-`TwilioClient::new(account_sid, auth_token)` takes explicit credentials the same way; see the `sms-aws-sns` crate docs for `AwsSnsClient::new`.
+`TwilioClient::new(account_sid, auth_token)` takes explicit credentials the same way; `AwsSnsClient::new(region, access_key_id, secret_access_key)` takes the AWS region and an IAM key pair.
 
 ### Environment-Based Construction
 
@@ -135,7 +135,7 @@ let aws = AwsSnsClient::from_env()?;
 
 ### Receiving SMS (Webhooks)
 
-All frameworks receive the same normalized `InboundMessage`:
+All frameworks receive the same normalized `InboundMessage` (defined in `sms-core`):
 
 ```json
 {
@@ -157,7 +157,9 @@ All frameworks receive the same normalized `InboundMessage`:
 - POST `http://yourserver.com/webhooks/twilio`
 - POST `http://yourserver.com/webhooks/aws-sns`
 
-To receive Twilio webhooks, build the client with `TwilioClient::new(sid, token).with_webhook_url("<the public URL Twilio calls>")`, or turn verification off with `.without_signature_verification()`. Without either, `verify` returns an error.
+To receive Twilio webhooks, build the client with `TwilioClient::new(sid, token).with_webhook_url("<the public URL Twilio calls>")` (`with_webhook_url` also works on a client from `from_env()`), or turn verification off with `.without_signature_verification()`. Without either, verifying a Twilio webhook returns an error.
+
+To try it, run `cargo run --example unified_webhook` from the repository root. It needs no environment variables, listens on `0.0.0.0:3000`, and registers only Plivo (with placeholder credentials), so `POST /webhooks/plivo` with a form body such as `From=%2B14155551234&To=%2B10005551234&Text=hi&MessageUUID=u1` returns the normalized message as JSON.
 
 The URLs exist once you mount a web adapter. With Axum (`sms-web-axum = "0.6"`, `axum = "0.8"` and tokio's `net` feature in `[dependencies]`), as in `examples/unified_webhook.rs`:
 
@@ -188,7 +190,7 @@ axum::serve(listener, app).await?;
 | **Twilio** | `sms-twilio` | Yes | Yes | HMAC-SHA1 | Yes |
 | **AWS SNS** | `sms-aws-sns` | Yes | Yes | -- | Yes |
 
-`--` means smskit does not verify the webhook signature for that provider; verify it yourself before trusting a payload.
+`--` means smskit does not verify the webhook signature for that provider; verify it yourself before trusting a payload. Only Twilio verifies: `sms-plivo` and `sms-aws-sns` accept every request, and each crate README shows that in a code block that runs as a doctest.
 
 ## Supported Frameworks
 
@@ -206,6 +208,8 @@ axum::serve(listener, app).await?;
 
 ## Running Examples
 
+Run these from the repository root (`git clone https://github.com/ciresnave/smskit`).
+
 ```bash
 # Generic integration (works everywhere)
 cargo run --example generic_integration
@@ -219,7 +223,7 @@ cargo run --example hyper_server --features "hyper hyper-util"
 
 ## Configuration
 
-Copy `config/default.toml` and adjust for your environment. Configuration loads from:
+Copy `config/default.toml` from the repository and adjust for your environment. Configuration loads from:
 
 1. Built-in defaults
 2. `config/default.toml`
@@ -227,7 +231,7 @@ Copy `config/default.toml` and adjust for your environment. Configuration loads 
 4. `config/local.toml` (gitignored)
 5. `SMSKIT__` prefixed environment variables (a double underscore follows the prefix and separates nested keys, e.g. `SMSKIT__SERVER__PORT`)
 
-These files and variables are read by `smskit::config::AppConfig::load()`; the bundled examples do not call it.
+These files and variables are read by `smskit::config::AppConfig::load()` (in the `smskit` crate, not listed in the dependencies above); the bundled examples do not call it.
 
 ## License
 

@@ -1,3 +1,5 @@
+//! Poem integration for smskit: mount [`unified_webhook`] at `/webhooks/:provider` with `post(...)` and give the route an [`AppState`] as data.
+
 use bytes::Bytes;
 use poem::{
     Request, Response, Result,
@@ -173,3 +175,8 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
     }
 }
+
+/// Compiles and runs the code blocks of the crate README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;

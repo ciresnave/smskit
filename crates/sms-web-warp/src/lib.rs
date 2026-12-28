@@ -1,3 +1,5 @@
+//! Warp integration for smskit: [`webhook_filter`] matches `POST /webhooks/{provider}`.
+
 use bytes::Bytes;
 use sms_core::{Headers, InboundRegistry};
 use sms_web_generic::{HeaderConverter, ResponseConverter, WebhookProcessor};
@@ -180,3 +182,8 @@ mod tests {
         assert_eq!(status, StatusCode::BAD_REQUEST);
     }
 }
+
+/// Compiles and runs the code blocks of the crate README as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
