@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- **Breaking:** the Tide adapter: the `sms-web-tide` crate, the `tide` feature of `smskit` and `examples/frameworks/tide_server.rs`.
+
+### Changed
+
+- `PlivoConfig` and `TwilioConfig` read `verify_signatures` as `true` when a provider section leaves it out.
+- In 0.5.0 the `AppConfig` documentation described the signature, body size, timeout, logging and rate limit settings as if smskit applied them; that was incorrect; it now says smskit loads them and the application applies them.
+
 ## [0.6.2] - 2026-12-28 (allocated by pm-assist; docs and tests, not breaking)
 
 ### Changed

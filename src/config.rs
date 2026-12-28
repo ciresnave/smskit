@@ -18,6 +18,9 @@ pub struct AppConfig {
 }
 
 /// Server configuration
+///
+/// smskit loads these values and applies none of them; the application reads
+/// them.
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct ServerConfig {
     /// Server host (default: 0.0.0.0)
@@ -39,6 +42,11 @@ pub struct ProvidersConfig {
     pub aws_sns: Option<AwsSnsConfig>,
 }
 
+/// Value of `verify_signatures` in a provider section that leaves it out.
+fn default_true() -> bool {
+    true
+}
+
 /// Plivo provider configuration
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct PlivoConfig {
@@ -46,7 +54,9 @@ pub struct PlivoConfig {
     pub auth_id: String,
     /// Plivo Auth Token
     pub auth_token: String,
-    /// Webhook signature validation (default: true)
+    /// Read as `true` when left out. smskit loads this value and does not apply
+    /// it; the application reads it.
+    #[serde(default = "default_true")]
     pub verify_signatures: bool,
 }
 
@@ -57,7 +67,9 @@ pub struct TwilioConfig {
     pub account_sid: String,
     /// Twilio Auth Token
     pub auth_token: String,
-    /// Webhook signature validation (default: true)
+    /// Read as `true` when left out. smskit loads this value and does not apply
+    /// it; the application reads it.
+    #[serde(default = "default_true")]
     pub verify_signatures: bool,
 }
 
@@ -73,9 +85,12 @@ pub struct AwsSnsConfig {
 }
 
 /// Security configuration
+///
+/// smskit loads these values and applies none of them; the application reads
+/// them.
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct SecurityConfig {
-    /// Enable signature verification (default: true)
+    /// Signature verification setting (default: true)
     pub verify_signatures: bool,
     /// Maximum request body size in bytes (default: 1MB)
     pub max_body_size: usize,
@@ -84,6 +99,9 @@ pub struct SecurityConfig {
 }
 
 /// Logging configuration
+///
+/// smskit loads these values and applies none of them; the application reads
+/// them.
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct LoggingConfig {
     /// Log level (default: info)
@@ -93,6 +111,9 @@ pub struct LoggingConfig {
 }
 
 /// Rate limiting configuration
+///
+/// smskit loads these values and applies none of them; the application reads
+/// them.
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct RateLimitConfig {
     /// Enable rate limiting (default: true)

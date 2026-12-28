@@ -31,11 +31,6 @@ Please do not report security vulnerabilities through public GitHub issues.
 
 ## Known Security Issues
 
-Current security warnings from dependencies:
-
-- Several unmaintained transitive dependencies via Tide framework
-- These do not affect core SMS functionality but should be monitored
-
 For the latest security status, run:
 
 ```bash

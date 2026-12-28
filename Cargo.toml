@@ -11,7 +11,6 @@ members = [
     "crates/sms-web-rocket",
     "crates/sms-web-poem",
     "crates/sms-web-hyper",
-    "crates/sms-web-tide",
 ]
 resolver = "2"
 
@@ -53,7 +52,6 @@ rocket = ["dep:rocket", "sms-web-rocket"]
 hyper = ["dep:hyper", "dep:hyper-util", "sms-web-hyper"]
 hyper-util = ["dep:hyper-util"]
 poem = ["sms-web-poem"]
-tide = ["sms-web-tide"]
 
 [dependencies]
 sms-core = { version = "0.6.2", path = "crates/sms-core" }
@@ -67,7 +65,6 @@ sms-web-actix = { version = "0.6.2", path = "crates/sms-web-actix", optional = t
 sms-web-rocket = { version = "0.6.2", path = "crates/sms-web-rocket", optional = true }
 sms-web-hyper = { version = "0.6.2", path = "crates/sms-web-hyper", optional = true }
 sms-web-poem = { version = "0.6.2", path = "crates/sms-web-poem", optional = true }
-sms-web-tide = { version = "0.6.2", path = "crates/sms-web-tide", optional = true }
 # Framework dependencies for examples
 warp = { version = "0.4.4", optional = true }
 actix-web = { version = "4.25", default-features = false, features = ["macros"], optional = true }

@@ -9,7 +9,7 @@
 //! - **Fallback chaining**: [`FallbackClient`](sms_core::FallbackClient) tries providers in order
 //! - **Owned requests**: [`OwnedSendRequest`](sms_core::OwnedSendRequest) for async-friendly data
 //! - **`from_env()` constructors**: Read credentials from environment variables
-//! - **Framework agnostic**: Works with Axum, Warp, Actix, Rocket, Poem, Hyper, Tide
+//! - **Framework agnostic**: Works with Axum, Warp, Actix, Rocket, Poem, Hyper
 //! - **Webhook processing**: Unified inbound webhook handling with signature verification
 //! - **Rate limiting**: Built-in per-provider rate limiting
 //! - **Configuration**: Layered TOML + env var configuration

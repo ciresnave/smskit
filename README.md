@@ -27,9 +27,9 @@ Includes universal web framework support, a unified dispatch router, fallback ch
                (framework-agnostic
                 webhook processing)
                          |
-     +-------+-------+--+--+-------+-------+
-     |       |       |     |       |       |
-   Axum   Warp  Actix-web Rocket  Poem   Hyper  Tide
+     +-------+-------+--+--+-------+
+     |       |       |     |       |
+   Axum   Warp  Actix-web Rocket  Poem   Hyper
 ```
 
 ## Quick Start
@@ -200,7 +200,6 @@ axum::serve(listener, app).await?;
 | **Warp** | `sms-web-warp` | [Example](https://github.com/ciresnave/smskit/blob/main/examples/frameworks/warp_server.rs) |
 | **Actix-web** | `sms-web-actix` | [Example](https://github.com/ciresnave/smskit/blob/main/examples/frameworks/actix_server.rs) |
 | **Rocket** | `sms-web-rocket` | [Source only](https://github.com/ciresnave/smskit/blob/main/examples/frameworks/rocket_server.rs) (not a `cargo run --example` target) |
-| **Tide** | `sms-web-tide` | [Source only](https://github.com/ciresnave/smskit/blob/main/examples/frameworks/tide_server.rs) (not a `cargo run --example` target); tide itself is unmaintained |
 | **Poem** | `sms-web-poem` | -- |
 | **Hyper** | `sms-web-hyper` | [Example](https://github.com/ciresnave/smskit/blob/main/examples/frameworks/hyper_server.rs) |
 | **Generic** | `sms-web-generic` | [DIY Integration](https://github.com/ciresnave/smskit/blob/main/examples/frameworks/generic_integration.rs) |
