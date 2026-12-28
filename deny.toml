@@ -20,6 +20,15 @@ ignore = [
   { id = "RUSTSEC-2026-0174", reason = "http-types via tide; Authorization/WwwAuthenticate never constructed. Review 2027-01-22." },
   { id = "RUSTSEC-2026-0594", reason = "cookie 0.14 via tide; no private cookie jar is used. Review 2027-01-22." },
 ]
+# GitHub Dependabot also names two versions that come only through tide 0.16. Neither
+# is reachable from this code. Revisit when tide moves off http-types 2 (tide
+# 0.17.0-beta.1 still uses it).
+#  - cookie 0.14.4, GHSA-8wcq-xq25-7fhm: needs a fork() and then private cookies.
+#    This code calls no private jar (the RUSTSEC-2026-0594 check above).
+#  - rand 0.7.3, GHSA-cq8v-f236-94qc: needs rand's `log` feature and a logger that
+#    calls thread_rng. rand 0.7.3 is built without `log`. Re-check, no line may
+#    name `rand feature "log"`:
+#      cargo tree -i rand@0.7.3 -e features --all-features --target all
 
 [licenses]
 confidence-threshold = 0.8

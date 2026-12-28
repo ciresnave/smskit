@@ -1,6 +1,6 @@
 # Crate documentation claims census
 
-Claims in the crate-level docs (`//!`) of `crates/*/src/lib.rs` at `74d4de6`, with the test that covers each (by name) or a named hand check, or **UNTESTED** with the reason. The crates ship no `README.md` files; the root `README.md` is covered by `docs/README-CLAIMS.md`. The five adapters `sms-web-actix`, `-hyper`, `-poem`, `-tide` and `-warp` carry a one-line crate doc that names the route the adapter registers; `sms-web-axum` documents its items only.
+Claims in the crate-level docs (`//!`) of `crates/*/src/lib.rs` at `74d4de6`, with the test that covers each (by name) or a named hand check, or **UNTESTED** with the reason. The crate `README.md` files are outside this census; the root `README.md` is covered by `docs/README-CLAIMS.md`. The five adapters `sms-web-actix`, `-hyper`, `-poem`, `-tide` and `-warp` carry a one-line crate doc that names the route the adapter registers; `sms-web-axum` documents its items only.
 
 **Read, not run:** test names come from reading the source; the suite passed at `74d4de6` (gate: fmt, clippy `-D warnings`, test, deny all 0).
 
