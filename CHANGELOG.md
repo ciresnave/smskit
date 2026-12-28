@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** the Tide adapter: the `sms-web-tide` crate, the `tide` feature of `smskit` and `examples/frameworks/tide_server.rs`.
+
 ### Changed
 
 - `PlivoConfig` and `TwilioConfig` read `verify_signatures` as `true` when a provider section leaves it out.

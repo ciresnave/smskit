@@ -1,7 +1,6 @@
 //! Runs the built examples and checks what their comments and startup lines say.
 //!
-//! `rocket_server.rs` and `tide_server.rs` are not Cargo example targets, so
-//! nothing here runs them.
+//! `rocket_server.rs` is not a Cargo example target, so nothing here runs it.
 //!
 //! `cargo test --all-features` builds the examples; without every framework
 //! feature this file is empty.

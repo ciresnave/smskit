@@ -22,7 +22,6 @@ CTYPE = {
     "warp": ("CONTENT_TYPE_PLAIN", '"content-type", response.content_type)', '"content-type", "text/plain")'),
     "poem": ("CONTENT_TYPE_PLAIN", '.header("content-type", response.content_type)', '.header("content-type", "text/plain")'),
     "hyper": ("CONTENT_TYPE_PLAIN", '.header("content-type", response.content_type)', '.header("content-type", "text/plain")'),
-    "tide": ("CONTENT_TYPE_PLAIN", "tide::http::mime::JSON", "tide::http::mime::PLAIN"),
     "rocket": ("CONTENT_TYPE_PLAIN", '"application/json" => rocket::http::ContentType::JSON,', '"application/json" => rocket::http::ContentType::Plain,'),
 }
 # test-name fragments that must be red for each mutation
@@ -42,7 +41,7 @@ def run(crate):
     return p.returncode, red, ok, compiled
 
 bad = 0
-for crate in ["axum", "actix", "warp", "poem", "tide", "rocket", "hyper"]:
+for crate in ["axum", "actix", "warp", "poem", "rocket", "hyper"]:
     path = os.path.join(root, "crates", f"sms-web-{crate}", "src", "lib.rs")
     with open(path, newline="") as f:
         orig = f.read()

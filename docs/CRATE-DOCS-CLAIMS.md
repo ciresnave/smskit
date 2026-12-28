@@ -1,6 +1,6 @@
 # Crate documentation claims census
 
-Claims in the crate-level docs (`//!`) of `crates/*/src/lib.rs` at `74d4de6`, with the test that covers each (by name) or a named hand check, or **UNTESTED** with the reason. The crate `README.md` files are outside this census; the root `README.md` is covered by `docs/README-CLAIMS.md`. The five adapters `sms-web-actix`, `-hyper`, `-poem`, `-tide` and `-warp` carry a one-line crate doc that names the route the adapter registers; `sms-web-axum` documents its items only.
+Claims in the crate-level docs (`//!`) of `crates/*/src/lib.rs` at `74d4de6`, with the test that covers each (by name) or a named hand check, or **UNTESTED** with the reason. The crate `README.md` files are outside this census; the root `README.md` is covered by `docs/README-CLAIMS.md`. The four adapters `sms-web-actix`, `-hyper`, `-poem` and `-warp` carry a one-line crate doc that names the route the adapter registers; `sms-web-axum` documents its items only.
 
 **Read, not run:** test names come from reading the source; the suite passed at `74d4de6` (gate: fmt, clippy `-D warnings`, test, deny all 0).
 
@@ -29,8 +29,7 @@ Claims in the crate-level docs (`//!`) of `crates/*/src/lib.rs` at `74d4de6`, wi
 | 21 | `sms-web-actix` | Crate doc: configure_routes registers `POST /webhooks/{provider}` | `known_provider_returns_200_with_normalized_message` (`/webhooks/echo`), `unknown_provider_returns_404` | tested |
 | 22 | `sms-web-hyper` | Crate doc: `handle_webhook` serves `/webhooks/{provider}` | `known_provider_returns_200_json_with_normalized_message` (`/webhooks/echo`), `unknown_provider_returns_404` | tested |
 | 23 | `sms-web-poem` | Crate doc: `unified_webhook` mounts at `/webhooks/:provider` | `known_provider_returns_200_json_with_normalized_message` (mounted at `/webhooks/:provider`), `unknown_provider_returns_404` | tested |
-| 24 | `sms-web-tide` | Crate doc: `configure_routes` registers `POST /webhooks/:provider` | `known_provider_returns_200_json_with_normalized_message`, `unknown_provider_returns_404` | tested |
-| 25 | `sms-web-warp` | Crate doc: `webhook_filter` matches `POST /webhooks/{provider}` | `known_provider_returns_200_json_with_normalized_message` (`POST /webhooks/echo`), `unknown_provider_returns_404` | tested |
+| 24 | `sms-web-warp` | Crate doc: `webhook_filter` matches `POST /webhooks/{provider}` | `known_provider_returns_200_json_with_normalized_message` (`POST /webhooks/echo`), `unknown_provider_returns_404` | tested |
 
 ## Live checks for AWS SNS (hand-check recipes; not run for this census)
 
@@ -41,7 +40,7 @@ Both need an AWS account with SNS SMS enabled (sandbox accounts can send only to
 
 ## Manifest descriptions
 
-The `description` of each of the 13 manifests, and what covers it. Read, not run.
+The `description` of each of the 12 manifests, and what covers it. Read, not run.
 
 | Package | Claim | Covered by |
 |---|---|---|
@@ -56,11 +55,10 @@ The `description` of each of the 13 manifests, and what covers it. Read, not run
 | `sms-web-hyper` | Hyper adapter, raw HTTP | claim 22 |
 | `sms-web-poem` | Poem adapter | claim 23 |
 | `sms-web-rocket` | Rocket adapter | claim 19 |
-| `sms-web-tide` | Tide adapter | claim 24 |
-| `sms-web-warp` | Warp adapter | claim 25 |
+| `sms-web-warp` | Warp adapter | claim 24 |
 
 ## Counts
 
-25 claims: 20 tested, 3 hand checks, 2 UNTESTED with a named reason (SNS send and SNS default credentials need a live AWS account).
+24 claims: 19 tested, 3 hand checks, 2 UNTESTED with a named reason (SNS send and SNS default credentials need a live AWS account).
 
 - lane: smsant
